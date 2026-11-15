@@ -31,8 +31,8 @@ Update the **Status** section at the end of every session.
 - **Current version:** `0.8.0` on the laptop (Module 7, 2026-11-15, **not pushed**; `0.7.2` is also unpushed; the phone is on `0.7.1` until the owner pushes). The only place it is set is `version.js`; `js/about.js`, `js/backup.js` and `sw.js` (a module service worker) import it.
 - **Module 0 decisions:** CSP loosened only for Eruda (inline styles, `data:` fonts/images; no `unsafe-eval`); version lives only in `version.js`; updates wait for the banner tap; offline is cache-first; icon is white "12" on black with green theme colour kept; owner runs `git push` and downloads via `!` (Git Bash).
 - **Permanent app address:** `https://zubair-habits.github.io/habit-tracker/`
-- **Next:** Module 7 phone tests (spec section 11, step 3): back up, push, update banner, About counts, new icon, offline, back button from each tab. Then the owner clears the phone's test data (Chrome → Site settings → the app → Clear data) and starts fresh. The manifest change below must be made by the owner first.
-- **Owner to do before pushing 0.8.0:** in `manifest.webmanifest`, change `"theme_color": "#2e7d5b"` to `"#4b50c8"` and `"background_color": "#ffffff"` to `"#f3f4fb"`. Claude cannot edit that file (deny rule in `.claude/settings.json`). Nothing else in it changes.
+- **Next:** Module 7 phone tests (spec section 11, step 3): back up, push, update banner, About counts, new icon, offline, back button from each tab. Then the owner clears the phone's test data (Chrome → Site settings → the app → Clear data) and starts fresh.
+- **Manifest colours (done by the owner, 2026-11-15):** `theme_color` `#4b50c8`, `background_color` `#f3f4fb`. Claude cannot edit that file (deny rule in `.claude/settings.json`); `id`, `start_url` and `scope` are unchanged.
 - **To do once a habit has a week of real data:** repeat the Module 5 manual count (see Notes from Module 5).
 
 ### Notes from Module 0
