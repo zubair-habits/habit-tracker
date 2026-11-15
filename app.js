@@ -4,9 +4,10 @@ import { initViews, onViewShown } from './js/views.js';
 import { initTheme } from './js/theme.js';
 import { refreshAbout } from './js/about.js';
 import { initHabitsView } from './js/habits-view.js';
-import { initCalendarView } from './js/calendar-view.js';
+import { initLogSheet, openLogSheet } from './js/calendar-view.js';
+import { initTodayView } from './js/today-view.js';
 import { initBackupView } from './js/backup-view.js';
-import { initAnalysisView } from './js/analysis-view.js';
+import { initProgressView } from './js/progress-view.js';
 import { initYearView } from './js/year-view.js';
 
 // On-screen debug console, only when the address ends in ?debug=1.
@@ -70,9 +71,13 @@ try {
   await initTheme(refreshAbout);
   await refreshAbout();
   await initHabitsView();
-  await initCalendarView();
+  initLogSheet();
+  document.getElementById('tab-log').addEventListener('click', () => {
+    openLogSheet().catch((err) => console.error(err));
+  });
+  await initTodayView();
   await initBackupView();
-  initAnalysisView();
+  initProgressView();
   initYearView();
   onViewShown((view) => {
     if (view === 'settings') refreshAbout().catch((err) => console.error(err));

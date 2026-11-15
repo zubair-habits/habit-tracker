@@ -1,100 +1,36 @@
-// The Main view: the month calendar and the day sheet (docs/modules/module-3.md).
-// Names are always written with textContent, never as HTML.
+// The log sheet behind the + tab (docs/modules/module-7.md): one day at a time,
+// from today back to the earliest habit start, with Completed, Undo and extras
+// as in the Module 3 day sheet. Names are always written with textContent.
 import { refreshAbout } from './about.js';
-import {
-  addMonths, dayDots, dayEntries, formatClock, formatDeviation, monthGrid, monthTitle,
-} from './calendar-logic.js';
+import { dayEntries, formatClock, formatDeviation } from './calendar-logic.js';
 import { completionsBetween, markCompleted, undoCompletion } from './completions.js';
-import { parseDateStr, todayStr } from './dates.js';
+import { addDays, isoWeekday, todayStr } from './dates.js';
 import { confirmDialog } from './dialog.js';
 import { formatDate } from './habit-logic.js';
 import { listHabits } from './habits.js';
-import { onViewShown } from './views.js';
+import { earliestStart } from './progress-logic.js';
 
-const MAX_DOTS = 6;
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const el = (id) => document.getElementById(id);
 
-const shown = { year: 0, month: 0 };
 let sheetDate = null;
 let busy = false;
-let renderCount = 0;
 
-// ---------- The month grid ----------
-
-function dotElement({ colour, state }) {
-  const dot = document.createElement('span');
-  dot.className = `cal-dot cal-dot-${state}`;
-  dot.style.color = colour;
-  return dot;
+// Today and Progress listen for this and redraw.
+export function dataChanged() {
+  document.dispatchEvent(new CustomEvent('ht-data-changed'));
 }
 
-function dayCell(date, dots, today) {
-  const cell = document.createElement('button');
-  cell.type = 'button';
-  cell.className = date === today ? 'cal-day cal-today' : 'cal-day';
-  cell.dataset.date = date;
-  const habitCount = dots.length === 1 ? '1 habit' : `${dots.length} habits`;
-  cell.setAttribute('aria-label', `${formatDate(date)}${date === today ? ', today' : ''}, ${habitCount}`);
-  if (date === today) cell.setAttribute('aria-current', 'date');
-
-  const number = document.createElement('span');
-  number.className = 'cal-number';
-  number.textContent = parseDateStr(date).getDate();
-
-  const area = document.createElement('span');
-  area.className = 'cal-dots';
-  const overflow = dots.length > MAX_DOTS;
-  const drawn = overflow ? dots.slice(0, MAX_DOTS - 1) : dots;
-  area.append(...drawn.map(dotElement));
-  if (overflow) {
-    const more = document.createElement('span');
-    more.className = 'cal-more';
-    more.textContent = `+${dots.length - drawn.length}`;
-    area.append(more);
-  }
-
-  cell.append(number, area);
-  return cell;
+// "Today, 15 Nov" or "Sat 14 Nov".
+function sheetTitle(date, today) {
+  const [, m, d] = date.split('-').map(Number);
+  const day = `${d} ${MONTHS[m - 1]}`;
+  return date === today ? `Today, ${day}` : `${WEEKDAYS[isoWeekday(date) - 1]} ${day}`;
 }
 
-async function renderCalendar() {
-  const render = ++renderCount;
-  const today = todayStr();
-  const { year, month } = shown;
-  const weeks = monthGrid(year, month);
-  const dates = weeks.flat().filter(Boolean);
-
-  const [habits, completions] = await Promise.all([
-    listHabits(),
-    completionsBetween(dates[0], dates[dates.length - 1]),
-  ]);
-  if (render !== renderCount) return; // a newer render has started
-
-  el('cal-note').hidden = habits.some((h) => h.status === 'active');
-  el('cal-title').textContent = monthTitle(year, month);
-  el('cal-grid').replaceChildren(...weeks.flat().map((date) => {
-    if (date === null) {
-      const blank = document.createElement('span');
-      blank.className = 'cal-blank';
-      return blank;
-    }
-    return dayCell(date, dayDots(habits, completions, date, today), today);
-  }));
-}
-
-function showMonth({ year, month }) {
-  shown.year = year;
-  shown.month = month;
-  return renderCalendar();
-}
-
-function showCurrentMonth() {
-  const [year, month] = todayStr().split('-').map(Number);
-  return showMonth({ year, month });
-}
-
-// ---------- The day sheet ----------
+// ---------- The sheet ----------
 
 function showSheetError(message) {
   el('day-error').textContent = message;
@@ -120,7 +56,7 @@ function dayRow(entry, date, { extra }) {
 
   const dot = document.createElement('span');
   dot.className = 'dot';
-  dot.style.background = habit.colour;
+  dot.style.setProperty('--hc', habit.colour);
 
   const text = document.createElement('span');
   text.className = 'habit-text';
@@ -206,20 +142,12 @@ async function renderSheet() {
   if (parts.length === 0) parts.push(note('Nothing scheduled on this day.'));
   if (entries.future) parts.push(note("Future days can't be marked yet."));
 
-  el('day-title').textContent = formatDate(date);
+  el('day-title').textContent = sheetTitle(date, today);
+  el('day-prev').disabled = date <= earliestStart(habits) || earliestStart(habits) === null;
+  el('day-next').disabled = date >= today;
   el('day-body').replaceChildren(...parts);
 }
 
-async function openSheet(date) {
-  const sheet = el('day-sheet');
-  if (sheet.open) return;
-  sheetDate = date;
-  showSheetError('');
-  await renderSheet();
-  sheet.showModal();
-}
-
-// Runs one write, then redraws everything it affects. Refusals appear in the sheet.
 async function write(fn) {
   if (busy) return;
   busy = true;
@@ -233,8 +161,9 @@ async function write(fn) {
     busy = false;
   }
   try {
-    await Promise.all([renderCalendar(), renderSheet()]);
+    await renderSheet();
     await refreshAbout();
+    dataChanged();
   } catch (err) {
     console.error(err);
   }
@@ -257,36 +186,39 @@ function onUndo(habit, completion) {
   });
 }
 
+async function moveDay(step) {
+  if (sheetDate === null || busy) return;
+  const today = todayStr();
+  const habits = await listHabits();
+  const first = earliestStart(habits);
+  const next = addDays(sheetDate, step);
+  if (next > today || first === null || next < first) return;
+  sheetDate = next;
+  showSheetError('');
+  await renderSheet();
+}
+
+export async function openLogSheet() {
+  const sheet = el('day-sheet');
+  if (sheet.open) return;
+  sheetDate = todayStr();
+  showSheetError('');
+  await renderSheet();
+  sheet.showModal();
+}
+
 // ---------- Start-up ----------
 
-export async function initCalendarView() {
-  el('cal-prev').addEventListener('click', () => {
-    showMonth(addMonths(shown.year, shown.month, -1)).catch((err) => console.error(err));
-  });
-  el('cal-next').addEventListener('click', () => {
-    showMonth(addMonths(shown.year, shown.month, 1)).catch((err) => console.error(err));
-  });
-  el('cal-today').addEventListener('click', () => {
-    showCurrentMonth().catch((err) => console.error(err));
-  });
-  el('cal-grid').addEventListener('click', (event) => {
-    const cell = event.target.closest('[data-date]');
-    if (cell) openSheet(cell.dataset.date).catch((err) => console.error(err));
-  });
+export function initLogSheet() {
+  el('day-prev').addEventListener('click', () => moveDay(-1).catch((err) => console.error(err)));
+  el('day-next').addEventListener('click', () => moveDay(1).catch((err) => console.error(err)));
   el('day-close').addEventListener('click', () => el('day-sheet').close());
   el('day-sheet').addEventListener('close', () => {
     sheetDate = null;
   });
 
-  onViewShown((view) => {
-    if (view === 'main') renderCalendar().catch((err) => console.error(err));
-  });
-
-  // Today may have changed while the app was away. The shown month stays as it is.
+  // Today may have changed while the app was away.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') return;
-    Promise.all([renderCalendar(), renderSheet()]).catch((err) => console.error(err));
+    if (document.visibilityState === 'visible') renderSheet().catch((err) => console.error(err));
   });
-
-  await showCurrentMonth();
 }

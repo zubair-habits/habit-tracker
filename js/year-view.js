@@ -124,7 +124,7 @@ function renderTickList() {
 
     const dot = document.createElement('span');
     dot.className = 'year-habit-dot';
-    dot.style.background = habit.colour;
+    dot.style.setProperty('--hc', habit.colour);
 
     const name = document.createElement('span');
     name.className = 'year-habit-name';
@@ -208,11 +208,11 @@ export function initYearView() {
   el.download.addEventListener('click', () => save(downloadPdf));
 
   const show = (view) => {
-    if (view === 'export') open().catch((err) => console.error('Yearly PDF card failed:', err));
+    if (view === 'settings') open().catch((err) => console.error('Yearly PDF card failed:', err));
     else close();
   };
   onViewShown(show);
 
-  // The app may have opened directly at #export, before this listener existed.
-  if (!document.querySelector('[data-view="export"]').hidden) show('export');
+  // The app may have opened directly at #settings, before this listener existed.
+  if (!document.querySelector('[data-view="settings"]').hidden) show('settings');
 }

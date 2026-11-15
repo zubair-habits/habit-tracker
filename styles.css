@@ -1,40 +1,58 @@
 /* Theme (CLAUDE.md section 4). Light colours on :root; dark colours when
    data-theme="dark", or when the phone is dark and the choice is System
-   (no data-theme attribute). --header is also copied to the theme-color meta. */
+   (no data-theme attribute). --header is also copied to the theme-color meta. *//* Theme (docs/modules/module-7.md). Light colours on :root; dark colours when
+   data-theme="dark", or when the phone is dark and the choice is System
+   (no data-theme attribute). --header (the page colour) is copied to the
+   theme-color meta, so the phone's status bar matches the page. */
 :root {
-  --brand: #2e7d5b;
-  --header: #2e7d5b;
-  --bg: #f5f6f5;
+  --brand: #4b50c8;
+  --on-brand: #ffffff;
+  --header: #f3f4fb;
+  --bg: #f3f4fb;
   --card: #ffffff;
-  --text: #1c1f1d;
-  --muted: #5d6661;
-  --border: #dde2de;
-  --danger: #c62828;
+  --tint: #e3e5f4;
+  --bar: #c9cbee;
+  --mid: #8a8de0;
+  --text: #1c1d2b;
+  --muted: #5b5f7a;
+  --border: #e3e5f4;
+  --danger: #b3261e;
+  --habit-mix: 100%;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --brand: #4fb386;
-  --header: #1d4a37;
-  --bg: #121513;
-  --card: #1c211e;
-  --text: #e8ece9;
-  --muted: #a0aaa4;
-  --border: #2e3631;
-  --danger: #ff8a80;
+  --brand: #8b8ff0;
+  --on-brand: #12131c;
+  --header: #12131c;
+  --bg: #12131c;
+  --card: #1c1e2b;
+  --tint: #2a2c45;
+  --bar: #3a3d66;
+  --mid: #5f63b8;
+  --text: #e8e9f3;
+  --muted: #9a9db8;
+  --border: #2a2c45;
+  --danger: #f2867f;
+  --habit-mix: 75%;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --brand: #4fb386;
-    --header: #1d4a37;
-    --bg: #121513;
-    --card: #1c211e;
-    --text: #e8ece9;
-    --muted: #a0aaa4;
-    --border: #2e3631;
-    --danger: #ff8a80;
+    --brand: #8b8ff0;
+    --on-brand: #12131c;
+    --header: #12131c;
+    --bg: #12131c;
+    --card: #1c1e2b;
+    --tint: #2a2c45;
+    --bar: #3a3d66;
+    --mid: #5f63b8;
+    --text: #e8e9f3;
+    --muted: #9a9db8;
+    --border: #2a2c45;
+    --danger: #f2867f;
+    --habit-mix: 75%;
     color-scheme: dark;
   }
 }
@@ -51,92 +69,9 @@ body {
   line-height: 1.4;
 }
 
-.app-header {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--header);
-  color: #fff;
-  padding: 8px 8px 8px 16px;
-  padding-top: calc(8px + env(safe-area-inset-top));
-}
-
-.home-button {
-  border: 0;
-  background: none;
-  color: inherit;
-  padding: 8px 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.menu-button {
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-
-.menu-button span {
-  display: block;
-  width: 22px;
-  height: 2px;
-  border-radius: 1px;
-  background: #fff;
-}
-
-.menu-button:active,
-.menu-button[aria-expanded="true"] {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.menu {
-  position: absolute;
-  top: calc(100% - 4px);
-  right: 8px;
-  min-width: 180px;
-  display: flex;
-  flex-direction: column;
-  padding: 4px 0;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.menu[hidden] {
-  display: none;
-}
-
-.menu button {
-  min-height: 48px;
-  padding: 0 16px;
-  border: 0;
-  background: none;
-  color: var(--text);
-  text-align: left;
-}
-
-.menu button:active {
-  background: var(--border);
-}
-
-.menu button[aria-current="page"] {
-  font-weight: 700;
-  color: var(--brand);
-}
-
 .app-main {
-  padding: 16px;
+  padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
+  padding-top: calc(16px + env(safe-area-inset-top));
   display: grid;
   gap: 16px;
   max-width: 480px;
@@ -145,8 +80,8 @@ body {
 
 .card {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 0;
+  border-radius: 14px;
   padding: 16px;
 }
 
@@ -181,7 +116,7 @@ button.primary {
   border: 0;
   border-radius: 8px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   font-weight: 600;
 }
 
@@ -209,7 +144,7 @@ button.primary:active {
   position: fixed;
   left: 16px;
   right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(80px + env(safe-area-inset-bottom));
   z-index: 10;
   min-height: 48px;
   border: 0;
@@ -222,28 +157,6 @@ button.primary:active {
 
 .update-banner[hidden] {
   display: none;
-}
-
-.choice {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.choice label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-}
-
-.choice input {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--brand);
 }
 
 .visually-hidden {
@@ -287,10 +200,18 @@ button.primary:active {
   text-align: left;
 }
 
+/* Habit colours: the stored colour, drawn 25% lighter in dark theme. */
+.dot,
+.swatch,
+.year-habit-dot,
+.today-card::before {
+  background: color-mix(in srgb, var(--hc, #888) var(--habit-mix), #fff);
+}
+
 .dot {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
 }
 
@@ -530,140 +451,6 @@ button.danger-solid {
   padding-left: 20px;
 }
 
-/* Month calendar (Module 3) */
-.calendar {
-  padding: 8px;
-}
-
-.cal-nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 8px;
-}
-
-.card .cal-nav h2 {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  color: var(--text);
-  font-size: 1.0625rem;
-  text-align: center;
-}
-
-.cal-button {
-  flex: none;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: none;
-  color: var(--text);
-}
-
-#cal-prev,
-#cal-next {
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.cal-button:active,
-.cal-day:active {
-  background: var(--border);
-}
-
-.cal-weekdays,
-.cal-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
-}
-
-.cal-weekdays {
-  margin-bottom: 4px;
-  color: var(--muted);
-  font-size: 0.75rem;
-  text-align: center;
-}
-
-.cal-day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-  min-height: 60px;
-  padding: 4px 1px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: none;
-  color: var(--text);
-}
-
-.cal-today {
-  border-color: var(--brand);
-  outline: 2px solid var(--brand);
-  outline-offset: -2px;
-}
-
-.cal-number {
-  font-size: 0.875rem;
-  line-height: 1.2;
-}
-
-.cal-today .cal-number {
-  color: var(--brand);
-  font-weight: 700;
-}
-
-/* Two rows of three: 3 x 9 px dots plus 2 x 3 px gaps = 33 px. */
-.cal-dots {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  justify-content: center;
-  gap: 3px;
-  width: 33px;
-  max-width: 100%;
-}
-
-/* The colour comes from the habit, set as "color" on each dot. */
-.cal-dot {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-
-.cal-dot-done {
-  background: currentColor;
-}
-
-.cal-dot-extra {
-  background: currentColor;
-  border-radius: 0;
-  transform: rotate(45deg) scale(0.85);
-}
-
-.cal-dot-due,
-.cal-dot-missed,
-.cal-dot-upcoming {
-  border: 2px solid currentColor;
-}
-
-.cal-dot-missed,
-.cal-dot-upcoming {
-  opacity: 0.4;
-}
-
-.cal-more {
-  color: var(--muted);
-  font-size: 0.625rem;
-  font-weight: 700;
-  line-height: 9px;
-}
-
 /* Day sheet */
 #day-title:focus {
   outline: none;
@@ -784,136 +571,6 @@ button.danger-solid {
   font-weight: 600;
 }
 
-/* Analysis view (Module 5). */
-
-/* A chart keeps its drawn width, so without these the page could not shrink past it. */
-.app-main > section[data-view="analysis"] {
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.range-buttons {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.range-buttons[hidden] {
-  display: none;
-}
-
-.range-button {
-  min-height: 48px;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--text);
-  font-size: 0.875rem;
-}
-
-.range-button[aria-pressed="true"] {
-  border-color: var(--brand);
-  background: var(--brand);
-  color: #fff;
-  font-weight: 600;
-}
-
-:root[data-theme="dark"] .range-button[aria-pressed="true"] {
-  color: #121513;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .range-button[aria-pressed="true"] {
-    color: #121513;
-  }
-}
-
-.analysis-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  min-width: 0;
-}
-
-#analysis-discontinued-list {
-  margin-top: 12px;
-}
-
-.analysis-card {
-  min-width: 0;
-  padding: 0;
-}
-
-.analysis-head {
-  display: grid;
-  gap: 4px;
-  width: 100%;
-  padding: 16px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: inherit;
-  text-align: left;
-}
-
-.analysis-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.analysis-percent {
-  margin-top: 8px;
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.analysis-line {
-  font-size: 0.875rem;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.analysis-detail {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  padding: 0 16px 16px;
-}
-
-.analysis-detail[hidden] {
-  display: none;
-}
-
-.detail-chart {
-  min-width: 0;
-}
-
-.detail-title {
-  margin: 0 0 8px;
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
-/* Chart.js sizes itself to this box, so each box needs a fixed height. */
-.chart-box {
-  position: relative;
-  min-width: 0;
-}
-
-.chart-detail {
-  height: 200px;
-}
-
-.chart-note {
-  margin: 8px 0 0;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
 /* Yearly PDF card (Module 6). */
 
 .field select {
@@ -974,3 +631,432 @@ button.danger-solid {
 #year-download:disabled {
   opacity: 0.5;
 }
+
+/* ---------- Module 7: tab bar, Today, Progress, Settings ---------- */
+
+.view-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--tint);
+  color: var(--brand);
+}
+
+.icon-button svg,
+.tab-bar svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.tab-bar circle {
+  fill: var(--card);
+}
+
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: calc(64px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--card);
+  border-top: 1px solid var(--border);
+}
+
+.tab-bar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+}
+
+.tab-bar button[aria-current="page"] {
+  color: var(--brand);
+}
+
+.tab-bar .tab-plus {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.tab-bar .tab-plus svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 2.4;
+}
+
+.tab-date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Today */
+.today-weekday {
+  margin: 0 0 -12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.today-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px 12px 20px;
+  border-radius: 14px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.today-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+}
+
+.today-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.today-time,
+.today-status {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.today-status.today-done {
+  color: var(--brand);
+}
+
+/* Habits */
+.habit-percent {
+  margin-left: auto;
+  color: var(--brand);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.chevron {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 0 auto;
+  border-top: 2px solid var(--bar);
+  border-right: 2px solid var(--bar);
+  transform: rotate(45deg);
+}
+
+.habit-percent + .chevron {
+  margin-left: 4px;
+}
+
+/* Segmented controls: Progress periods and the theme choice */
+.segmented {
+  display: flex;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tint);
+}
+
+.segmented button,
+.segmented label {
+  flex: 1;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"],
+.segmented label:has(input:checked) {
+  background: var(--card);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.section-label {
+  margin: 4px 0 -8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.card h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+/* Progress */
+.app-main > section[data-view="progress"],
+#progress-content {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#progress-content {
+  display: grid;
+  gap: 12px;
+}
+
+#progress-content[hidden] {
+  display: none;
+}
+
+.period-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.card .period-row h2,
+.period-row h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  text-align: center;
+}
+
+.arrow-button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--brand);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.arrow-button:disabled {
+  background: none;
+  color: var(--tint);
+  cursor: default;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.c-track,
+.c-shade-0 { fill: var(--tint); }
+.c-fill,
+.c-shade-3 { fill: var(--brand); }
+.c-shade-1 { fill: var(--bar); }
+.c-shade-2 { fill: var(--mid); }
+.c-shade-none { fill: var(--bg); }
+.c-future { fill: none; stroke: var(--bar); stroke-width: 1; }
+.c-ring-track { fill: none; stroke: var(--tint); stroke-width: 4.5; }
+.c-ring-future { fill: none; stroke: var(--tint); stroke-width: 4.5; opacity: 0.5; }
+.c-ring-fill { fill: none; stroke: var(--brand); stroke-width: 4.5; stroke-linecap: round; }
+.c-label { fill: var(--muted); font-size: 13px; }
+.c-small { font-size: 10px; }
+.c-num { fill: var(--text); font-size: 13px; }
+.c-num-future { fill: var(--bar); }
+.c-today { fill: var(--brand); font-weight: 700; }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.tile-label {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.tile-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.progress-rows,
+.missed-list {
+  margin: 0;
+  list-style: none;
+}
+
+.progress-rows {
+  padding: 4px 16px;
+}
+
+.progress-rows[hidden],
+#progress-missed[hidden] {
+  display: none;
+}
+
+.progress-rows li + li,
+.missed-row + .missed-row {
+  border-top: 1px solid var(--border);
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.progress-row .habit-name,
+.missed-row .habit-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.progress-row.is-discontinued .habit-name {
+  color: var(--muted);
+}
+
+.progress-row .habit-percent {
+  width: 40px;
+  text-align: right;
+}
+
+.spark {
+  flex: none;
+  width: 56px;
+  height: 16px;
+}
+
+.spark-line {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.missed-list {
+  padding: 0;
+}
+
+.missed-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.missed-when {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.missed-value {
+  width: 32px;
+  text-align: right;
+  font-weight: 600;
+}
+
+.missed-value.is-missed {
+  color: var(--danger);
+}
+
+/* The log sheet and the habit sheet rise from the bottom of the screen. */
+.app-dialog.sheet {
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.sheet-line {
+  margin: 0 0 6px;
+}
+
+#progress-sheet-title:focus {
+  outline: none;
+}
+

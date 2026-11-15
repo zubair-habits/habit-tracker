@@ -10,7 +10,7 @@
     Eruda debug console needs them. None of these can run code or send data out.
   -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <meta name="theme-color" content="#2e7d5b">
+  <meta name="theme-color" content="#f3f4fb">
   <meta name="color-scheme" content="light dark">
   <title>Habit Tracker</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -23,19 +23,6 @@
   <button id="update-banner" class="update-banner" type="button" hidden>
     Update available, tap to reload
   </button>
-
-  <header class="app-header">
-    <button id="home-button" class="home-button" type="button">Habit Tracker</button>
-    <button id="menu-button" class="menu-button" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
-      <span></span><span></span><span></span>
-    </button>
-    <nav id="menu" class="menu" hidden>
-      <button type="button" data-go="habits">Habits</button>
-      <button type="button" data-go="settings">Settings</button>
-      <button type="button" data-go="analysis">Analysis</button>
-      <button type="button" data-go="export">Export</button>
-    </nav>
-  </header>
 
   <div class="backup-banner-area">
     <div id="backup-banner" class="card backup-banner" role="status" hidden>
@@ -50,24 +37,20 @@
 
   <main class="app-main">
     <section data-view="main">
-      <p id="cal-note" class="placeholder" hidden>Add habits from Menu → Habits.</p>
-      <div class="card calendar">
-        <div class="cal-nav">
-          <button id="cal-prev" class="cal-button" type="button" aria-label="Previous month">‹</button>
-          <h2 id="cal-title" aria-live="polite"></h2>
-          <button id="cal-next" class="cal-button" type="button" aria-label="Next month">›</button>
-          <button id="cal-today" class="cal-button" type="button">Today</button>
-        </div>
-        <div class="cal-weekdays" aria-hidden="true">
-          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-        </div>
-        <div id="cal-grid" class="cal-grid"></div>
-      </div>
+      <p id="today-weekday" class="today-weekday"></p>
+      <h1 id="today-date" class="view-title"></h1>
+      <p id="today-note" class="placeholder" hidden></p>
+      <ul id="today-list" class="today-list"></ul>
     </section>
 
     <section data-view="habits" hidden>
-      <button id="add-habit" class="primary" type="button">Add habit</button>
-      <p id="habits-empty" class="placeholder">No habits yet. Tap Add habit to create one.</p>
+      <div class="title-row">
+        <h1 class="view-title">Habits</h1>
+        <button id="add-habit" class="icon-button" type="button" aria-label="Add habit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+        </button>
+      </div>
+      <p id="habits-empty" class="placeholder">No habits yet. Tap + beside Habits to add one.</p>
       <ul id="habit-list" class="habit-list card" hidden></ul>
       <details id="discontinued" class="card" hidden>
         <summary>Discontinued (<span id="discontinued-count">0</span>)</summary>
@@ -75,85 +58,67 @@
       </details>
     </section>
 
-    <section data-view="settings" hidden>
-      <div class="card">
-        <h2>Theme</h2>
-        <fieldset class="choice">
-          <legend class="visually-hidden">Theme</legend>
-          <label><input type="radio" name="theme" value="system"> System</label>
-          <label><input type="radio" name="theme" value="light"> Light</label>
-          <label><input type="radio" name="theme" value="dark"> Dark</label>
-        </fieldset>
+    <section data-view="progress" hidden>
+      <div id="progress-ranges" class="segmented" role="group" aria-label="Period"></div>
+      <p id="progress-empty" class="placeholder" hidden>Add a habit from the Habits tab.</p>
+      <div id="progress-content">
+        <div class="card">
+          <div class="period-row">
+            <button id="progress-prev" class="arrow-button" type="button" aria-label="Earlier">&lsaquo;</button>
+            <h2 id="progress-title" aria-live="polite"></h2>
+            <button id="progress-next" class="arrow-button" type="button" aria-label="Later">&rsaquo;</button>
+          </div>
+          <div id="progress-chart" class="chart-area"></div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><span class="tile-label">Done</span><span id="tile-done" class="tile-value">&ndash;</span></div>
+          <div class="tile"><span class="tile-label">Current streak</span><span id="tile-streak" class="tile-value">0</span></div>
+          <div class="tile"><span class="tile-label">Late</span><span id="tile-late" class="tile-value">0</span></div>
+        </div>
+        <p id="progress-none" class="placeholder" hidden>No scheduled days in this period.</p>
+        <ul id="progress-rows" class="card progress-rows"></ul>
+        <div id="progress-missed" class="card">
+          <h2>Longest missed run</h2>
+          <ul id="progress-missed-list" class="missed-list"></ul>
+        </div>
       </div>
+    </section>
 
+    <section data-view="settings" hidden>
+      <h1 class="view-title">Settings</h1>
+
+      <h2 class="section-label">Theme</h2>
+      <fieldset class="segmented theme-choice">
+        <legend class="visually-hidden">Theme</legend>
+        <label><input type="radio" name="theme" value="system"> System</label>
+        <label><input type="radio" name="theme" value="light"> Light</label>
+        <label><input type="radio" name="theme" value="dark"> Dark</label>
+      </fieldset>
+
+      <h2 class="section-label">Backup</h2>
       <div class="card">
-        <h2>Backup</h2>
-        <p id="backup-last" class="card-note"></p>
         <div class="dialog-buttons">
           <button class="primary" type="button" data-backup="share">Back up</button>
           <button class="secondary" type="button" data-backup="download">Download instead</button>
           <button id="backup-restore" class="secondary" type="button">Restore</button>
         </div>
+        <p id="backup-last" class="card-note"></p>
         <input id="restore-file" type="file" accept=".json,.txt,application/json,text/plain" hidden>
         <p class="status-line" role="status" hidden></p>
       </div>
 
+      <h2 class="section-label">Export</h2>
       <div class="card">
-        <h2>About</h2>
-        <dl class="about">
-          <dt>App version</dt>
-          <dd id="about-version">…</dd>
-          <dt>Schema version</dt>
-          <dd id="about-schema">…</dd>
-          <dt>Persistent storage</dt>
-          <dd id="about-persist">…</dd>
-          <dt>Habits</dt>
-          <dd id="about-habits">…</dd>
-          <dt>Completions</dt>
-          <dd id="about-completions">…</dd>
-          <dt>Settings</dt>
-          <dd id="about-settings">…</dd>
-          <dt>Last backup</dt>
-          <dd id="about-last-backup">…</dd>
-        </dl>
-      </div>
-    </section>
-
-    <section data-view="analysis" hidden>
-      <p id="analysis-empty" class="placeholder" hidden>Add habits from Menu → Habits.</p>
-      <div id="analysis-ranges" class="range-buttons" role="group" aria-label="Time range"></div>
-      <div id="analysis-overview" class="card">
-        <h2>Overview: completion %</h2>
-        <div id="analysis-overview-chart"></div>
-      </div>
-      <div id="analysis-active" class="analysis-cards"></div>
-      <details id="analysis-discontinued" class="card" hidden>
-        <summary>Discontinued (<span id="analysis-discontinued-count">0</span>)</summary>
-        <div id="analysis-discontinued-list" class="analysis-cards"></div>
-      </details>
-    </section>
-
-    <section data-view="export" hidden>
-      <div class="card">
-        <h2>Backup</h2>
-        <div class="dialog-buttons">
-          <button class="primary" type="button" data-backup="share">Back up</button>
-          <button class="secondary" type="button" data-backup="download">Download instead</button>
-        </div>
-        <p class="status-line" role="status" hidden></p>
-      </div>
-
-      <div class="card">
-        <h2>CSV for Excel</h2>
+        <h3>CSV for Excel</h3>
         <p class="card-note">For reading in Excel. Can't be restored.</p>
         <div class="dialog-buttons">
-          <button id="csv-export" class="primary" type="button">Export CSV</button>
+          <button id="csv-export" class="secondary" type="button">Export CSV</button>
         </div>
         <p class="status-line" role="status" hidden></p>
       </div>
 
       <div class="card">
-        <h2>Yearly PDF</h2>
+        <h3>Yearly PDF</h3>
         <p class="card-note">One A4 page, up to 10 habits.</p>
         <label class="field">
           <span class="field-label">Year</span>
@@ -168,8 +133,46 @@
         </div>
         <p id="year-status" class="status-line" role="status" hidden></p>
       </div>
+
+      <h2 class="section-label">About</h2>
+      <div class="card">
+        <dl class="about">
+          <dt>App version</dt>
+          <dd id="about-version">&hellip;</dd>
+          <dt>Schema version</dt>
+          <dd id="about-schema">&hellip;</dd>
+          <dt>Persistent storage</dt>
+          <dd id="about-persist">&hellip;</dd>
+          <dt>Habits</dt>
+          <dd id="about-habits">&hellip;</dd>
+          <dt>Completions</dt>
+          <dd id="about-completions">&hellip;</dd>
+          <dt>Settings</dt>
+          <dd id="about-settings">&hellip;</dd>
+          <dt>Last backup</dt>
+          <dd id="about-last-backup">&hellip;</dd>
+        </dl>
+      </div>
     </section>
   </main>
+
+  <nav id="tab-bar" class="tab-bar" aria-label="Sections">
+    <button type="button" data-go="main" aria-label="Today">
+      <span class="tab-date" aria-hidden="true"><span id="tab-today-date"></span></span>
+    </button>
+    <button type="button" data-go="habits" aria-label="Habits">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>
+    </button>
+    <button id="tab-log" class="tab-plus" type="button" aria-label="Log a habit">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" data-go="progress" aria-label="Progress">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V12M12 20V5M18 20v-9"/></svg>
+    </button>
+    <button type="button" data-go="settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+    </button>
+  </nav>
 
   <dialog id="habit-dialog" class="app-dialog" aria-labelledby="habit-form-title">
     <form id="habit-form" novalidate>
@@ -234,13 +237,25 @@
     </section>
   </dialog>
 
-  <dialog id="day-sheet" class="app-dialog" aria-labelledby="day-title">
-    <!-- Focus starts on the title, so no button is ready to fire when the sheet opens. -->
-    <h2 id="day-title" tabindex="-1" autofocus></h2>
+  <dialog id="day-sheet" class="app-dialog sheet" aria-labelledby="day-title">
+    <div class="period-row">
+      <button id="day-prev" class="arrow-button" type="button" aria-label="Day before">&lsaquo;</button>
+      <!-- Focus starts on the title, so no button is ready to fire when the sheet opens. -->
+      <h2 id="day-title" tabindex="-1" autofocus></h2>
+      <button id="day-next" class="arrow-button" type="button" aria-label="Day after">&rsaquo;</button>
+    </div>
     <p id="day-error" class="day-error" role="alert" hidden></p>
     <div id="day-body"></div>
     <div class="dialog-buttons">
       <button id="day-close" class="secondary" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="progress-sheet" class="app-dialog sheet" aria-labelledby="progress-sheet-title">
+    <h2 id="progress-sheet-title" tabindex="-1" autofocus></h2>
+    <div id="progress-sheet-body"></div>
+    <div class="dialog-buttons">
+      <button id="progress-sheet-close" class="secondary" type="button">Close</button>
     </div>
   </dialog>
 

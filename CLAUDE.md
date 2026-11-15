@@ -10,7 +10,7 @@ Update the **Status** section at the end of every session.
 
 ## 1. Status
 
-- **Phase:** Module 6 complete (2026-11-06). All modules in section 13 are done.
+- **Phase:** Module 7 (clear indigo redesign) built and checked on the laptop (2026-11-15), **not pushed**; phone tests to do. Modules 0 to 6 are complete.
 - **Real daily use started (2026-11-05).** The test habits may now be discontinued or kept; all data from here on is real.
 - **Done:**
   - GitHub organisation `zubair-habits` created.
@@ -28,10 +28,11 @@ Update the **Status** section at the end of every session.
   - **Module 4 (2026-11-05):** backup and restore. **Back up** shares `habit-backup-<date>.txt` (JSON inside), **Download instead** saves `.json`, Restore accepts both and judges by contents, with checks, a preview and one replace transaction. CSV export, 7-day banner, Last backup in Settings and About. New files `js/backup-logic.js` (88 / 88 test cases pass), `js/backup.js`, `js/backup-view.js`. No database version change (schema still 2). Phone part 1 passed on 0.5.0, part 2 on 0.5.1, part 3 passed: after deleting the site data, Restore from Drive brought everything back.
   - **Module 5 (2026-11-05):** the Analysis view: range buttons, Overview chart, a card per habit with percentage, streaks, timing and on-time, late, missed and extra counts, and weekly and timing charts on tap. Chart.js 4.5.1 in `vendor/`. Counting now uses `isScheduled`, never the stored `extra` flag, in `countDays`, `lastCountedDay`, Analysis and the CSV `Extra` column. New files `js/analysis-logic.js` (74 / 74 test cases pass), `js/charts.js`, `js/analysis-view.js`. No database version change (schema still 2). Test page total 346 / 346. Laptop checks passed. Phone part 1 passed on 0.6.0, part 2 on 0.6.1.
   - **Module 6 (2026-11-06):** the Yearly PDF card in Export: year picker, tick boxes (at most 10 habits), a preview, and **Share PDF** or **Download instead** for a one-page A4 landscape PDF with one year grid per habit. jsPDF 4.2.1 in `vendor/`. New files `js/year-logic.js` (77 / 77 test cases pass), `js/year-draw.js`, `js/year-view.js`. No database version change (schema still 2). Test page total 423 / 423. Laptop checks passed except comparing the opened PDF with the preview, which the phone covered. Phone part 1 passed on 0.7.0, part 2 on 0.7.1.
-- **Current version:** `0.7.2` on the laptop (committed 2026-11-15, **not pushed**; the phone is on `0.7.1` until the owner pushes). The only place it is set is `version.js`; `js/about.js`, `js/backup.js` and `sw.js` (a module service worker) import it.
+- **Current version:** `0.8.0` on the laptop (Module 7, 2026-11-15, **not pushed**; `0.7.2` is also unpushed; the phone is on `0.7.1` until the owner pushes). The only place it is set is `version.js`; `js/about.js`, `js/backup.js` and `sw.js` (a module service worker) import it.
 - **Module 0 decisions:** CSP loosened only for Eruda (inline styles, `data:` fonts/images; no `unsafe-eval`); version lives only in `version.js`; updates wait for the banner tap; offline is cache-first; icon is white "12" on black with green theme colour kept; owner runs `git push` and downloads via `!` (Git Bash).
 - **Permanent app address:** `https://zubair-habits.github.io/habit-tracker/`
-- **Next:** No module planned. Any new feature needs a new module spec, written in the claude.ai planning chat, before work starts.
+- **Next:** Module 7 phone tests (spec section 11, step 3): back up, push, update banner, About counts, new icon, offline, back button from each tab. Then the owner clears the phone's test data (Chrome → Site settings → the app → Clear data) and starts fresh. The manifest change below must be made by the owner first.
+- **Owner to do before pushing 0.8.0:** in `manifest.webmanifest`, change `"theme_color": "#2e7d5b"` to `"#4b50c8"` and `"background_color": "#ffffff"` to `"#f3f4fb"`. Claude cannot edit that file (deny rule in `.claude/settings.json`). Nothing else in it changes.
 - **To do once a habit has a week of real data:** repeat the Module 5 manual count (see Notes from Module 5).
 
 ### Notes from Module 0
@@ -137,11 +138,19 @@ Update the **Status** section at the end of every session.
   - Aged docs: `README.md` is one line; `docs/HOW-TO-USE-CLAUDE-CODE.md` still starts with Module 1; `docs/setup/build-module-SKILL.md` duplicates the skill; the per-module test counts in Status for Modules 2 and 4 (77 and 88) are the counts at the time, now 86 and 91.
   - Git warns about line endings on every commit, including `vendor/`. The committed copies are correct.
 
+### Notes from Module 7 (2026-11-15)
+- **Designed and specified in this Claude Code session**, not the planning chat: the owner chose this from now on (section 14 changed). Spec: `docs/modules/module-7.md`.
+- **Owner decisions:** bottom tab bar (Today, Habits, +, Progress, Settings), app opens on Today, + is the log sheet, Progress has Week / Month (C2 ring per day) / Year with back arrows, Current streak tile, Ocean habit palette, icon B simplified to 3 × 3, dark theme colours, Export inside Settings, Chart.js dropped, no custom colour picker. Old habits are not recoloured; the owner will clear the phone's test data instead (no code deletes data).
+- **Built:** `js/progress-logic.js` (54 tests), `js/progress-view.js`, `js/today-view.js`; `js/calendar-view.js` is now only the log sheet. `existingColour` lets a habit keep a colour from before the Ocean palette. Habit colours are drawn 25% lighter in dark theme by CSS (`--hc`, `color-mix`); stored colours are unchanged. Test page total 479 / 479.
+- **No longer used, files kept:** `js/analysis-view.js`, `js/charts.js`, `vendor/chart.umd.min.js` are out of `APP_FILES` and not imported. Delete them only with the owner's approval.
+- **Laptop checks (360 px, light and dark):** Today, log sheet back to the earliest day and forward again, Completed and Undo (with confirmation) on an earlier day, Progress Week / Month / Year, arrows, habit sheet, Habits with an old colour kept on save, Settings with theme switch, Yearly PDF card, About 0.8.0, back button to Today, `#analysis` opens Today, no horizontal scroll, no console errors. Fake data went in through a script on `127.0.0.1:8765` and was cleared afterwards; the temporary server and `.claude/launch.json` are gone.
+- **Not checked on the laptop:** offline (the built-in browser refuses service workers), the icon on a home screen, the Android back button.
+
 ---
 
 ## 2. Project in one paragraph
 
-A personal habit tracker that runs as an installable web app (PWA) on one Android phone. It opens to a full-month calendar showing every habit as a coloured dot on each day it is scheduled. Each habit repeats on the weekdays the owner picks. Tapping "Completed" records the exact time of the tap and shows how early or late that was against the habit's set time. All data stays on the phone. There is no server. Other people can use the same link and get their own empty, separate copy of the app.
+A personal habit tracker that runs as an installable web app (PWA) on one Android phone. It opens on Today, a card for each habit scheduled that day, with a bottom tab bar for Habits, logging (+), Progress and Settings. Each habit repeats on the weekdays the owner picks. Tapping "Completed" records the exact time of the tap and shows how early or late that was against the habit's set time. All data stays on the phone. There is no server. Other people can use the same link and get their own empty, separate copy of the app.
 
 ---
 
@@ -162,9 +171,10 @@ A personal habit tracker that runs as an installable web app (PWA) on one Androi
 
 ## 4. Features (final)
 
-### Main screen
-- Full-month calendar on open, weeks starting on **Monday**; each habit shown as a coloured dot on each day it is scheduled.
-- Top-corner menu with four sections: Habits, Settings, Analysis, Export.
+### Main screen (Module 7)
+- Opens on **Today**: a card per habit scheduled today, with its set time and, once done, the completion time and how early or late.
+- Bottom tab bar, icons only: Today, Habits, + (log sheet), Progress, Settings. Export lives in Settings.
+- The month calendar was removed in Module 7; Progress Month shows each day as a ring instead.
 
 ### Habits
 - Add, edit, recolour, and set the time of any habit at any time.
@@ -178,7 +188,7 @@ A personal habit tracker that runs as an installable web app (PWA) on one Androi
 - **Re-adding a name that already exists:** ask whether to merge with the old record (continue it) or start a new record under a different name.
 
 ### Recording a completion
-- Tap a day → choose a habit → tap "Completed".
+- Tap + → move to the day with the arrows (today or earlier) → tap "Completed" beside the habit.
 - The app saves the exact time of the tap and shows the deviation from the set time immediately.
 - **One completion per habit per day.**
 - **Undo:** a mistaken completion can be removed after a confirmation.
@@ -227,6 +237,9 @@ A personal habit tracker that runs as an installable web app (PWA) on one Androi
 | Menu: Settings, Analysis, Export | Habits, Settings, Analysis, Export | Habits need their own view; Settings gains Backup in Module 4 |
 | Backup shared as `.json` | Shared as `.txt` with JSON inside; `.json` by download | Android Chrome's share sheet refuses `.json` files |
 | Single year grid with a dot per habit per day | One small grid per habit, stacked, up to 10 per page | Six dots in a 5 mm square are unreadable on paper |
+| Month calendar on open, top-corner menu, green theme | Today tab, bottom tab bar, clear indigo theme, Ocean habit palette | Owner redesign (Module 7) |
+| Analysis with Last 30 days / This month / All time, Chart.js | Progress with Week / Month / Year and back arrows, charts drawn as SVG | Owner redesign (Module 7) |
+| Specs written in the claude.ai planning chat | Specs written and built in the Claude Code session | Owner decision, 2026-11-15 |
 
 ---
 
@@ -310,7 +323,7 @@ Updates and backups are linked: updates must not touch data, and backups are the
 | Build step | None. Files run in the browser as written |
 | Hosting | GitHub Pages, branch `main`, root folder; includes a `.nojekyll` file |
 | Local storage | IndexedDB through Dexie.js (in `vendor/`) |
-| Charts | Chart.js (in `vendor/`) |
+| Charts | SVG drawn by `js/progress-view.js` (Chart.js in `vendor/` is no longer used since Module 7) |
 | PDF | Canvas drawing + jsPDF (in `vendor/`) |
 | Debug console | Eruda (in `vendor/`), loaded only when the address ends in `?debug=1` |
 | Local testing | VS Code Live Server extension; Chrome DevTools phone-sized view |
@@ -466,6 +479,10 @@ One module per Claude Code session. Each module ends with a commit, a deploy, th
 - Contribution-style year grid (Monday start) on a canvas as the preview; jsPDF single page; download.
 - **Done when:** the downloaded PDF matches the preview and fits one page.
 
+### Module 7: Clear indigo redesign
+- Spec: `docs/modules/module-7.md`. Tab bar, Today, log sheet, Progress (Week, Month, Year), Settings with Export, new colours, Ocean palette, new icon.
+- **Done when:** the update test passes on the phone, every tab works there, and offline and the back button work.
+
 ---
 
 ## 14. Working rules for Claude (chat and Claude Code)
@@ -478,7 +495,7 @@ One module per Claude Code session. Each module ends with a commit, a deploy, th
 - If anything here is unclear or seems wrong, ask rather than guess.
 - Use British English.
 - At the end of each session: update the Status section, commit, and state the next module.
-- Each module has a full spec in `docs/modules/module-N.md`. Follow its steps in order. If the spec and this file disagree, stop and ask; do not guess. If the spec for a module does not exist yet, stop: specs are written in the claude.ai planning chat, not invented in Claude Code.
+- Each module has a full spec in `docs/modules/module-N.md`. Follow its steps in order. If the spec and this file disagree, stop and ask; do not guess. Since 2026-11-15 specs are written in the Claude Code session itself (owner decision): design with the owner, write the spec, get the owner's approval of it, then build. Never invent a module the owner has not asked for.
 - **Pushing (Local sessions):** never push without the owner's approval. When the owner is at the laptop, they type `git push` in the Terminal pane. When the owner is driving the session from the phone through Remote Control, Claude may run `git push` itself, but only after the owner approves that exact command in the permission box. If the push asks for a GitHub sign-in on the laptop, stop and tell the owner it must wait until they are at the laptop. The owner works in the **Claude desktop app** (Code tab, Local environment, folder `app_3`): the Terminal pane opens with Ctrl+`. In the terminal version of Claude Code it is `! git push` (Git Bash syntax). Wherever a module spec says `! git push`, give the Desktop form. Downloads work the same way.
 - **Session setup (Desktop app):** normally environment **Local**, folder `app_3`, permission mode **Manual** or **Auto** (see below).
 - **Cloud sessions** (environment such as `P1`, working from the GitHub copy of the repository) are allowed **only for writing code and running automated tests**. In a cloud session:
@@ -497,8 +514,8 @@ One module per Claude Code session. Each module ends with a commit, a deploy, th
 | `index.html`, `app.js`, `styles.css`, `version.js` | App page, entry script, styles, the one version number |
 | `sw.js` | Service worker. Stays at the root so its scope covers the whole app. Every app file must be listed in `APP_FILES` |
 | `manifest.webmanifest`, `icons/` | Install details. Never change `id`, `start_url` or `scope` |
-| `js/` | App modules from Module 1 on (`dates.js`, `db.js`, `schedule.js`, views) |
-| `vendor/` | Third-party libraries saved locally (Dexie, Eruda, Chart.js 4.5.1, jsPDF 4.2.1) |
+| `js/` | App modules from Module 1 on (`dates.js`, `db.js`, `schedule.js`, views). Since Module 7: `today-view.js`, `progress-logic.js`, `progress-view.js`; `calendar-view.js` is the log sheet |
+| `vendor/` | Third-party libraries saved locally (Dexie, Eruda, jsPDF 4.2.1; Chart.js 4.5.1 kept but unused) |
 | `tests/` | Browser test pages opened with Live Server. Not cached by the service worker |
 | `docs/modules/` | One spec per module, written before that module starts |
 | `docs/HOW-TO-USE-CLAUDE-CODE.md` | Beginner guide for the owner |

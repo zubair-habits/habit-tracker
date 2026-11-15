@@ -1,8 +1,9 @@
-// Top-corner menu and view switching (Main, Habits, Settings, Analysis, Export).
-// Opening a view other than Main adds a browser history entry, so the
-// Android back button returns to Main. Back on Main leaves the app as normal.
+// Bottom tab bar and view switching: Today ("main"), Habits, Progress, Settings.
+// Opening a view other than Today adds a browser history entry, so the
+// Android back button returns to Today. Back on Today leaves the app as normal.
+// An old address such as "#analysis" or "#export" opens Today.
 
-const VIEWS = ['main', 'habits', 'settings', 'analysis', 'export'];
+const VIEWS = ['main', 'habits', 'progress', 'settings'];
 const listeners = [];
 let current = null;
 
@@ -16,7 +17,7 @@ function show(name) {
   for (const section of document.querySelectorAll('[data-view]')) {
     section.hidden = section.dataset.view !== current;
   }
-  for (const item of document.querySelectorAll('[data-go]')) {
+  for (const item of document.querySelectorAll('#tab-bar [data-go]')) {
     if (item.dataset.go === current) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   }
@@ -44,40 +45,15 @@ export function navigate(name) {
   show(name);
 }
 
-function initMenu() {
-  const button = document.getElementById('menu-button');
-  const menu = document.getElementById('menu');
-
-  function setOpen(open) {
-    menu.hidden = !open;
-    button.setAttribute('aria-expanded', String(open));
-  }
-
-  button.addEventListener('click', (event) => {
-    event.stopPropagation();
-    setOpen(menu.hidden);
-  });
-  menu.addEventListener('click', (event) => {
+function initTabs() {
+  document.getElementById('tab-bar').addEventListener('click', (event) => {
     const item = event.target.closest('[data-go]');
-    if (!item) return;
-    setOpen(false);
-    navigate(item.dataset.go);
-  });
-  document.addEventListener('click', (event) => {
-    if (!menu.hidden && !menu.contains(event.target)) setOpen(false);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setOpen(false);
-  });
-
-  document.getElementById('home-button').addEventListener('click', () => {
-    setOpen(false);
-    navigate('main');
+    if (item) navigate(item.dataset.go);
   });
 }
 
 export function initViews() {
-  initMenu();
+  initTabs();
 
   // Entries this app created carry { view }. An entry without it (the address
   // was changed by hand to "#settings") falls back to the part after "#".

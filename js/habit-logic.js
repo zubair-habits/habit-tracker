@@ -6,16 +6,14 @@ import { isScheduled } from './schedule.js';
 import { addDays, isoWeekday, parseDateStr, toDateStr } from './dates.js';
 
 export const PALETTE = [
-  { name: 'Red', value: '#e5484d' },
-  { name: 'Orange', value: '#f76b15' },
-  { name: 'Amber', value: '#ffb224' },
-  { name: 'Green', value: '#30a46c' },
-  { name: 'Teal', value: '#12a594' },
-  { name: 'Blue', value: '#0090ff' },
-  { name: 'Indigo', value: '#3e63dd' },
-  { name: 'Purple', value: '#8e4ec6' },
-  { name: 'Pink', value: '#d6409f' },
-  { name: 'Brown', value: '#ad7f58' },
+  { name: 'Deep blue', value: '#0077b6' },
+  { name: 'Teal', value: '#2a9d8f' },
+  { name: 'Sky', value: '#48cae4' },
+  { name: 'Navy', value: '#264653' },
+  { name: 'Seafoam', value: '#7fc8c0' },
+  { name: 'Cornflower', value: '#5390d9' },
+  { name: 'Cyan', value: '#00b4d8' },
+  { name: 'Slate', value: '#3d5a80' },
 ];
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -36,6 +34,8 @@ function isValidDate(str) {
 // Returns a list of error messages; empty means valid.
 // options.existingDate: the date a one-time habit already has. When editing, it
 // is accepted even if it has passed, so an old one-time habit can still be renamed.
+// options.existingColour: the habit's stored colour. Accepted even if it is not in
+// the palette, so a habit made before the Ocean palette can be edited as it is.
 export function validateInput(input, today, options = {}) {
   const errors = [];
 
@@ -44,7 +44,7 @@ export function validateInput(input, today, options = {}) {
     errors.push(`Name must be 1 to ${MAX_NAME} characters.`);
   }
 
-  if (!PALETTE.some((c) => c.value === input.colour)) {
+  if (!PALETTE.some((c) => c.value === input.colour) && input.colour !== options.existingColour) {
     errors.push('Choose a colour.');
   }
 

@@ -12,9 +12,9 @@ import { buildCompletion } from '../js/calendar-logic.js';
 import { at, COMPLETIONS, gym, read, walk } from './analysis-fixture.js';
 
 const TODAY = '2026-11-10'; // a Tuesday
-const RED = '#e5484d';
-const ORANGE = '#f76b15';
-const AMBER = '#ffb224';
+const RED = '#0077b6'; // first in the palette
+const ORANGE = '#2a9d8f'; // second
+const AMBER = '#48cae4'; // third
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 
 function input(changes = {}) {
@@ -77,6 +77,8 @@ const cases = [
   ['40-character name is accepted', () => hasErrors({ name: 'x'.repeat(40) }), false],
   ['"Gym" is accepted', () => hasErrors({ name: 'Gym' }), false],
   ['Colour outside the palette is refused', () => hasErrors({ colour: '#123456' }), true],
+  ['Old colour outside the palette is kept when editing', () => validateInput(input({ colour: '#e5484d' }), TODAY, { existingColour: '#e5484d' }).length, 0],
+  ['Other colour outside the palette is still refused when editing', () => validateInput(input({ colour: '#123456' }), TODAY, { existingColour: '#e5484d' }).length, 1],
   ['No days ticked is refused', () => hasErrors({ days: [] }), true],
   ['Day 8 is refused', () => hasErrors({ days: [8] }), true],
   ['Repeated day is refused', () => hasErrors({ days: [1, 1] }), true],

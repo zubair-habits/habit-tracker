@@ -1,11 +1,12 @@
 // The Habits view: the list, the add/edit/restart form, and the discontinued list.
 // Names are always written with textContent, never as HTML.
 import { refreshAbout } from './about.js';
+import { completionsBetween } from './completions.js';
 import { todayStr } from './dates.js';
 import { choiceDialog, closeAllDialogs, confirmDialog } from './dialog.js';
 import {
-  PALETTE, currentVersion, describeHistory, describeSchedule, findByName, firstFreeColour,
-  mostRecentlyDiscontinued, normaliseName, validateInput,
+  PALETTE, countDays, currentVersion, describeHistory, describeSchedule, findByName, firstFreeColour,
+  lastCountedDay, mostRecentlyDiscontinued, normaliseName, validateInput,
 } from './habit-logic.js';
 import {
   addHabit, daysOfHistory, discontinueHabit, discontinuePreview, editHabit, listHabits, restartHabit,
@@ -25,7 +26,13 @@ let busy = false;
 
 // ---------- The list ----------
 
-function habitRow(habit, today, onTap) {
+// All-time completion %, as on the Progress tiles; "–" before any scheduled day.
+function percentText(habit, completions, today) {
+  const { x, y } = countDays(habit, completions, lastCountedDay(habit, completions, today));
+  return y === 0 ? '–' : `${Math.round((100 * x) / y)}%`;
+}
+
+function habitRow(habit, today, onTap, percent = null) {
   const li = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
@@ -34,7 +41,7 @@ function habitRow(habit, today, onTap) {
 
   const dot = document.createElement('span');
   dot.className = 'dot';
-  dot.style.background = habit.colour;
+  dot.style.setProperty('--hc', habit.colour);
 
   const text = document.createElement('span');
   text.className = 'habit-text';
@@ -47,19 +54,29 @@ function habitRow(habit, today, onTap) {
   text.append(name, schedule);
 
   button.append(dot, text);
+  if (percent !== null) {
+    const pc = document.createElement('span');
+    pc.className = 'habit-percent';
+    pc.textContent = percent;
+    button.append(pc);
+  }
+  const chevron = document.createElement('span');
+  chevron.className = 'chevron';
+  chevron.setAttribute('aria-hidden', 'true');
+  button.append(chevron);
   li.append(button);
   return li;
 }
 
 async function renderList() {
   const today = todayStr();
-  const habits = await listHabits();
+  const [habits, completions] = await Promise.all([listHabits(), completionsBetween('0000-01-01', today)]);
   const active = habits.filter((h) => h.status === 'active');
   const discontinued = habits.filter((h) => h.status === 'discontinued');
 
   el('habits-empty').hidden = active.length > 0;
   el('habit-list').hidden = active.length === 0;
-  el('habit-list').replaceChildren(...active.map((h) => habitRow(h, today, () => openForm('edit', h))));
+  el('habit-list').replaceChildren(...active.map((h) => habitRow(h, today, () => openForm('edit', h), percentText(h, completions, today))));
 
   el('discontinued').hidden = discontinued.length === 0;
   el('discontinued-count').textContent = discontinued.length;
@@ -93,6 +110,16 @@ function fillHistory(listsId, habit) {
 }
 
 // ---------- The form ----------
+
+// A colour from before the Ocean palette shows as an extra first swatch while
+// that habit's form is open, so it can be kept.
+function renderOldSwatch() {
+  const area = el('habit-swatches');
+  area.querySelector('[data-old]')?.remove();
+  const old = form.target?.colour;
+  if (!old || PALETTE.some((c) => c.value === old)) return;
+  area.prepend(swatchButton('Current colour', old, true));
+}
 
 function renderSwatches() {
   for (const swatch of el('habit-swatches').children) {
@@ -141,6 +168,7 @@ async function openForm(mode, target = null) {
   el('habit-date').min = today;
   el('habit-time').value = version ? version.setTime : '';
 
+  renderOldSwatch();
   renderSwatches();
   renderDays();
   renderRepeat();
@@ -172,7 +200,7 @@ async function saveForm() {
 
   // An edit may keep a one-time date that has since passed; a restart may not.
   const existingDate = mode === 'edit' ? currentVersion(target, today).date : undefined;
-  const errors = validateInput(input, today, { existingDate });
+  const errors = validateInput(input, today, { existingDate, existingColour: target?.colour });
   if (errors.length > 0) {
     showErrors(errors);
     return false;
@@ -277,20 +305,23 @@ function openDiscontinued(habit) {
 
 // ---------- Start-up ----------
 
+function swatchButton(name, value, old = false) {
+  const swatch = document.createElement('button');
+  swatch.type = 'button';
+  swatch.className = 'swatch';
+  swatch.dataset.colour = value;
+  if (old) swatch.dataset.old = '';
+  swatch.setAttribute('aria-label', name);
+  swatch.style.setProperty('--hc', value);
+  swatch.addEventListener('click', () => {
+    form.colour = value;
+    renderSwatches();
+  });
+  return swatch;
+}
+
 function buildControls() {
-  el('habit-swatches').replaceChildren(...PALETTE.map(({ name, value }) => {
-    const swatch = document.createElement('button');
-    swatch.type = 'button';
-    swatch.className = 'swatch';
-    swatch.dataset.colour = value;
-    swatch.setAttribute('aria-label', name);
-    swatch.style.background = value;
-    swatch.addEventListener('click', () => {
-      form.colour = value;
-      renderSwatches();
-    });
-    return swatch;
-  }));
+  el('habit-swatches').replaceChildren(...PALETTE.map(({ name, value }) => swatchButton(name, value)));
 
   el('habit-days').replaceChildren(...ALL_DAYS.map((day) => {
     const chip = document.createElement('button');
