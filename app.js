@@ -78,5 +78,5 @@ try {
     if (view === 'settings') refreshAbout().catch((err) => console.error(err));
   });
 } catch (err) {
-  console.error('Database failed to open:', err);
+  console.error('The app failed to start:', err);
 }

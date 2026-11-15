@@ -169,7 +169,7 @@ export function parseBackup(text, currentSchema, migrations = MIGRATIONS) {
   let file;
   try {
     // A byte-order mark is not valid JSON, and another app may have added one.
-    file = JSON.parse(text.replace(/^﻿/, ''));
+    file = JSON.parse(text.replace(/^\uFEFF/, ''));
   } catch (err) {
     return { ok: false, error: NOT_A_BACKUP };
   }
@@ -330,5 +330,5 @@ export function buildCsv(habits, completions) {
     ];
   });
   const lines = [CSV_HEADER, ...rows].map((row) => row.map(csvField).join(','));
-  return `﻿${lines.join('\r\n')}\r\n`;
+  return `\uFEFF${lines.join('\r\n')}\r\n`;
 }

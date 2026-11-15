@@ -28,7 +28,7 @@ Update the **Status** section at the end of every session.
   - **Module 4 (2026-11-05):** backup and restore. **Back up** shares `habit-backup-<date>.txt` (JSON inside), **Download instead** saves `.json`, Restore accepts both and judges by contents, with checks, a preview and one replace transaction. CSV export, 7-day banner, Last backup in Settings and About. New files `js/backup-logic.js` (88 / 88 test cases pass), `js/backup.js`, `js/backup-view.js`. No database version change (schema still 2). Phone part 1 passed on 0.5.0, part 2 on 0.5.1, part 3 passed: after deleting the site data, Restore from Drive brought everything back.
   - **Module 5 (2026-11-05):** the Analysis view: range buttons, Overview chart, a card per habit with percentage, streaks, timing and on-time, late, missed and extra counts, and weekly and timing charts on tap. Chart.js 4.5.1 in `vendor/`. Counting now uses `isScheduled`, never the stored `extra` flag, in `countDays`, `lastCountedDay`, Analysis and the CSV `Extra` column. New files `js/analysis-logic.js` (74 / 74 test cases pass), `js/charts.js`, `js/analysis-view.js`. No database version change (schema still 2). Test page total 346 / 346. Laptop checks passed. Phone part 1 passed on 0.6.0, part 2 on 0.6.1.
   - **Module 6 (2026-11-06):** the Yearly PDF card in Export: year picker, tick boxes (at most 10 habits), a preview, and **Share PDF** or **Download instead** for a one-page A4 landscape PDF with one year grid per habit. jsPDF 4.2.1 in `vendor/`. New files `js/year-logic.js` (77 / 77 test cases pass), `js/year-draw.js`, `js/year-view.js`. No database version change (schema still 2). Test page total 423 / 423. Laptop checks passed except comparing the opened PDF with the preview, which the phone covered. Phone part 1 passed on 0.7.0, part 2 on 0.7.1.
-- **Current version:** `0.7.1`. The only place it is set is `version.js`; both `app.js` and `sw.js` (a module service worker) import it.
+- **Current version:** `0.7.2` on the laptop (committed 2026-11-15, **not pushed**; the phone is on `0.7.1` until the owner pushes). The only place it is set is `version.js`; `js/about.js`, `js/backup.js` and `sw.js` (a module service worker) import it.
 - **Module 0 decisions:** CSP loosened only for Eruda (inline styles, `data:` fonts/images; no `unsafe-eval`); version lives only in `version.js`; updates wait for the banner tap; offline is cache-first; icon is white "12" on black with green theme colour kept; owner runs `git push` and downloads via `!` (Git Bash).
 - **Permanent app address:** `https://zubair-habits.github.io/habit-tracker/`
 - **Next:** No module planned. Any new feature needs a new module spec, written in the claude.ai planning chat, before work starts.
@@ -119,6 +119,23 @@ Update the **Status** section at the end of every session.
 - **Node:** still not installed, so tests ran on the browser test page, in the laptop's time zone only.
 - **Part 2's visible change, kept:** the Yearly PDF card reads "One A4 page, up to 10 habits."
 - **Fewer approval stops:** the spec set this for Module 6 too. The section 14 rule is unchanged for other sessions.
+
+### Notes from the project audit (2026-11-15)
+- **Asked for by the owner, outside the module plan:** read the whole project, fix what is certain, list the rest. No feature was added and no data rule changed.
+- **Fixed in 0.7.2 (behaviour unchanged):** the two byte-order marks in `js/backup-logic.js` are written as `﻿` instead of an invisible character an editor could strip; `app.js` logs "The app failed to start" for any start-up failure, not only the database; the comment in `version.js` names the files that really read it; one misindented line in `styles.css`.
+- **Checked:** test page 423 / 423 before and after. About 60,000 random steps of add, edit, mark, undo, discontinue and restart through the pure logic: counts, streaks, calendar marks, weekly and yearly figures, CSV and backup always agreed. No unused styles, missing ids, unused imports, or app files missing from `APP_FILES`. On the laptop the app started on 0.7.2 and Restore accepted a file with a leading byte-order mark.
+- **Any change to an app file needs a version bump:** `sw.js` imports `version.js`, so a changed file with the same version would either never reach the phone or refill the cache the running version is reading from.
+- **Left for the owner to decide (not changed):**
+  - An extra marked today stays outside the habit's active period if the habit is discontinued the same day (the period ends yesterday, as section 10 says). It still shows as a diamond and can be undone.
+  - A start-up failure shows an empty calendar with no message on screen.
+  - Analysis shows "Discontinued" with the day before the start for a habit removed on the day it was added.
+  - Restore accepts a hand-edited file with two active habits of one name, or a discontinued habit with no end date; the second stops Analysis drawing.
+  - Section 10 says Y counts "up to and including today"; the code counts today only once it is completed.
+  - White text on the lighter green buttons in dark theme has low contrast.
+  - Eruda (about 475 KB) is kept offline for everyone, though only `?debug=1` uses it.
+  - Repeated code: month and weekday names, date and time checks, the oldest-first sort and the theme key each exist in several files; `inActivePeriod` in `js/calendar-logic.js` repeats half of `isScheduled`.
+  - Aged docs: `README.md` is one line; `docs/HOW-TO-USE-CLAUDE-CODE.md` still starts with Module 1; `docs/setup/build-module-SKILL.md` duplicates the skill; the per-module test counts in Status for Modules 2 and 4 (77 and 88) are the counts at the time, now 86 and 91.
+  - Git warns about line endings on every commit, including `vendor/`. The committed copies are correct.
 
 ---
 
