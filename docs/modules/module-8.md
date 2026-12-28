@@ -51,7 +51,7 @@ Built from today's date by `buildDemoData(today, nowMs)` in `js/demo-data.js`, a
 - After step 5: "Want to keep using it? Your own copy starts empty." with **Start my own**, **Give feedback** and **Keep exploring**.
 - The step is remembered for the browser tab only (`sessionStorage`), so a reload does not start the walkthrough again.
 - **Start my own** opens `./`, the real app.
-- The form's address is `FEEDBACK_URL` in `js/mode.js`. While it is empty, both feedback links are hidden.
+- The form's address is `FEEDBACK_URL` in `js/mode.js`. If it is empty, both feedback links are hidden.
 
 ## 3. Real app
 

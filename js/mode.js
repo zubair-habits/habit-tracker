@@ -10,5 +10,5 @@ export const THEME_CACHE_KEY = IS_DEMO ? 'ht-demo-theme' : 'ht-theme';
 // Added to the start of the names of files saved from the demo.
 export const FILE_PREFIX = IS_DEMO ? 'demo-' : '';
 
-// The Google Form's address. While it is empty, the feedback links stay hidden.
-export const FEEDBACK_URL = '';
+// The Google Form people answer. If this is empty, the feedback links are hidden.
+export const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfRRxNI_VvB8_z4sk2ZmLy_9LgWEK2mxGYCYc6lKq235GuxaA/viewform';

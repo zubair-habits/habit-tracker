@@ -10,7 +10,7 @@ Update the **Status** section at the end of every session.
 
 ## 1. Status
 
-- **Phase:** Module 8 (first-time user demo) built in a cloud session (2026-12-28), in a pull request, **not merged**; the form link and the phone tests are to do. Module 7 is on `main`; its phone tests are not recorded here. Modules 0 to 6 are complete.
+- **Phase:** Module 8 (first-time user demo) built in a cloud session (2026-12-28), in a pull request, **not merged**; the phone tests are to do. Module 7 is on `main`; its phone tests are not recorded here. Modules 0 to 6 are complete.
 - **Real daily use started (2026-11-05).** The test habits may now be discontinued or kept; all data from here on is real.
 - **Done:**
   - GitHub organisation `zubair-habits` created.
@@ -150,8 +150,8 @@ Update the **Status** section at the end of every session.
 - **Owner approved the plan** in the project chat, including the third delete exception in section 6 (demo database only). Spec: `docs/modules/module-8.md`.
 - **Built:** `js/mode.js` (real app or demo, decided once), `js/demo-data.js` (pure, 15 tests), `js/demo.js`, `js/demo-view.js`. Test total 494 / 494 in Node, on Indian, UTC and New York time for the demo tests, and on the test page.
 - **Checked with Playwright and headless Chromium at 360 px:** the update from 0.8.0, real data identical after the update, the demo, a rebuild and offline use; the whole walkthrough; file names; Backup and Restore refused; the newcomers' card; light and dark.
-- **Not checked:** any real phone, iPhone Safari, installing from the demo link, the real Google Form.
-- **To do:** the owner creates the form, and its address goes into `FEEDBACK_URL` in `js/mode.js` (with a version bump if 0.10.0 is already merged). Until then the feedback links are hidden.
+- **Not checked:** any real phone, iPhone Safari, installing from the demo link, sending a real answer through the form.
+- **Google Form:** the owner created it on 2026-12-29 with a script Claude wrote (Apps Script, not in the repository). Its public address is `FEEDBACK_URL` in `js/mode.js`. The page opened without a sign-in and showed all five questions. The edit link is private and must never be committed.
 - **Known:** Read 20 pages keeps the set time from when the demo was built, so a visitor who returns hours later the same day sees a larger "late" figure.
 
 ---
