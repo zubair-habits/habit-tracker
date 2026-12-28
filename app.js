@@ -9,6 +9,7 @@ import { initTodayView } from './js/today-view.js';
 import { initBackupView } from './js/backup-view.js';
 import { initProgressView } from './js/progress-view.js';
 import { initYearView } from './js/year-view.js';
+import { IS_DEMO } from './js/mode.js';
 
 // On-screen debug console, only when the address ends in ?debug=1.
 if (location.search === '?debug=1') {
@@ -70,6 +71,7 @@ initViews();
 
 try {
   await openDb();
+  if (IS_DEMO) await (await import('./js/demo.js')).prepareDemo();
   await initTheme(refreshAbout);
   await refreshAbout();
   await initHabitsView();
@@ -81,6 +83,7 @@ try {
   await initBackupView();
   initProgressView();
   initYearView();
+  if (IS_DEMO) (await import('./js/demo-view.js')).initDemoView();
   onViewShown((view) => {
     if (view === 'settings') refreshAbout().catch((err) => console.error(err));
   });

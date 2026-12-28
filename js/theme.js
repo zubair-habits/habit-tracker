@@ -1,10 +1,10 @@
 // Theme: "system" (follow the phone), "light" or "dark".
 // Source of truth: the settings table (key "theme"). The choice is also copied
-// to localStorage ("ht-theme") only so js/theme-boot.js can apply it early.
+// to localStorage (THEME_CACHE_KEY) only so js/theme-boot.js can apply it early.
 import { getSetting, setSetting } from './db.js';
+import { THEME_CACHE_KEY } from './mode.js';
 
 const THEMES = ['system', 'light', 'dark'];
-const CACHE_KEY = 'ht-theme';
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 function applyTheme(choice) {
@@ -12,7 +12,7 @@ function applyTheme(choice) {
   if (choice === 'light' || choice === 'dark') root.setAttribute('data-theme', choice);
   else root.removeAttribute('data-theme');
   try {
-    localStorage.setItem(CACHE_KEY, choice);
+    localStorage.setItem(THEME_CACHE_KEY, choice);
   } catch (err) {
     // Not fatal: the theme still comes from the database on the next start.
   }

@@ -4,7 +4,9 @@
 // corrects this a moment later if the cache is missing or out of date.
 (function () {
   try {
-    var theme = localStorage.getItem('ht-theme');
+    // The same check and keys as js/mode.js.
+    var demo = new URLSearchParams(location.search).get('demo') === '1';
+    var theme = localStorage.getItem(demo ? 'ht-demo-theme' : 'ht-theme');
     if (theme === 'light' || theme === 'dark') {
       document.documentElement.setAttribute('data-theme', theme);
     }
