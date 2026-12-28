@@ -5,11 +5,15 @@
 import { APP_VERSION } from '../version.js';
 import { db, getSetting, setSetting, SCHEMA_VERSION } from './db.js';
 import { todayStr } from './dates.js';
+import { FILE_PREFIX, IS_DEMO, THEME_CACHE_KEY } from './mode.js';
 import {
   backupFileName, buildBackup, buildCsv, csvFileName, parseBackup, restorePlan, serialiseBackup,
 } from './backup-logic.js';
 
-const THEME_CACHE_KEY = 'ht-theme'; // Same key as js/theme.js.
+// A demo backup could later be restored over real habits, so the demo makes none.
+function refuseInDemo() {
+  if (IS_DEMO) throw new Error('Backup and Restore are switched off in the demo.');
+}
 
 export function getLastBackupAt() {
   return getSetting('lastBackupAt', null);
@@ -46,6 +50,7 @@ export async function shareFile(file) {
 // Reads everything and builds the backup. Returns its text, the time it was taken,
 // and any reason Restore would refuse it (normally null).
 async function prepareBackup() {
+  refuseInDemo();
   const [habits, completions, settings] = await Promise.all([
     db.habits.toArray(),
     db.completions.toArray(),
@@ -96,7 +101,7 @@ export async function shareBackup() {
 // Returns 'shared', 'downloaded' or 'cancelled'. CSV never updates lastBackupAt.
 export async function exportCsv() {
   const [habits, completions] = await Promise.all([db.habits.toArray(), db.completions.toArray()]);
-  const name = csvFileName(todayStr());
+  const name = FILE_PREFIX + csvFileName(todayStr());
   const file = new File([buildCsv(habits, completions)], name, { type: 'text/csv' });
   if (canShareFile(file)) {
     const result = await shareFile(file);
@@ -114,6 +119,7 @@ export async function readBackupFile(file) {
 // Replaces all data with the backup, in one transaction: if anything throws, the
 // whole thing rolls back and the old data stays.
 export async function restoreBackup(backup) {
+  refuseInDemo();
   const plan = restorePlan(backup);
   await db.transaction('rw', db.habits, db.completions, db.settings, async () => {
     await Promise.all([db.habits.clear(), db.completions.clear(), db.settings.clear()]);

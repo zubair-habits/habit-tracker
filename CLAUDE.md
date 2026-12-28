@@ -10,7 +10,7 @@ Update the **Status** section at the end of every session.
 
 ## 1. Status
 
-- **Phase:** Module 7 (clear indigo redesign) built and checked on the laptop (2026-11-15), **not pushed**; phone tests to do. Modules 0 to 6 are complete.
+- **Phase:** Module 8 (first-time user demo) built in a cloud session (2026-12-28), in a pull request, **not merged**; the form link and the phone tests are to do. Module 7 is on `main`; its phone tests are not recorded here. Modules 0 to 6 are complete.
 - **Real daily use started (2026-11-05).** The test habits may now be discontinued or kept; all data from here on is real.
 - **Done:**
   - GitHub organisation `zubair-habits` created.
@@ -28,7 +28,7 @@ Update the **Status** section at the end of every session.
   - **Module 4 (2026-11-05):** backup and restore. **Back up** shares `habit-backup-<date>.txt` (JSON inside), **Download instead** saves `.json`, Restore accepts both and judges by contents, with checks, a preview and one replace transaction. CSV export, 7-day banner, Last backup in Settings and About. New files `js/backup-logic.js` (88 / 88 test cases pass), `js/backup.js`, `js/backup-view.js`. No database version change (schema still 2). Phone part 1 passed on 0.5.0, part 2 on 0.5.1, part 3 passed: after deleting the site data, Restore from Drive brought everything back.
   - **Module 5 (2026-11-05):** the Analysis view: range buttons, Overview chart, a card per habit with percentage, streaks, timing and on-time, late, missed and extra counts, and weekly and timing charts on tap. Chart.js 4.5.1 in `vendor/`. Counting now uses `isScheduled`, never the stored `extra` flag, in `countDays`, `lastCountedDay`, Analysis and the CSV `Extra` column. New files `js/analysis-logic.js` (74 / 74 test cases pass), `js/charts.js`, `js/analysis-view.js`. No database version change (schema still 2). Test page total 346 / 346. Laptop checks passed. Phone part 1 passed on 0.6.0, part 2 on 0.6.1.
   - **Module 6 (2026-11-06):** the Yearly PDF card in Export: year picker, tick boxes (at most 10 habits), a preview, and **Share PDF** or **Download instead** for a one-page A4 landscape PDF with one year grid per habit. jsPDF 4.2.1 in `vendor/`. New files `js/year-logic.js` (77 / 77 test cases pass), `js/year-draw.js`, `js/year-view.js`. No database version change (schema still 2). Test page total 423 / 423. Laptop checks passed except comparing the opened PDF with the preview, which the phone covered. Phone part 1 passed on 0.7.0, part 2 on 0.7.1.
-- **Current version:** `0.8.0` on the laptop (Module 7, 2026-11-15, **not pushed**; `0.7.2` is also unpushed; the phone is on `0.7.1` until the owner pushes). The only place it is set is `version.js`; `js/about.js`, `js/backup.js` and `sw.js` (a module service worker) import it.
+- **Current version:** `0.8.0` on `main`; `0.10.0` in the Module 8 pull request (0.8.1 and 0.9.0 are left for the app review of 2026-12-28). The only place it is set is `version.js`; `js/about.js`, `js/backup.js` and `sw.js` (a module service worker) import it.
 - **Module 0 decisions:** CSP loosened only for Eruda (inline styles, `data:` fonts/images; no `unsafe-eval`); version lives only in `version.js`; updates wait for the banner tap; offline is cache-first; icon is white "12" on black with green theme colour kept; owner runs `git push` and downloads via `!` (Git Bash).
 - **Permanent app address:** `https://zubair-habits.github.io/habit-tracker/`
 - **Next:** Module 7 phone tests (spec section 11, step 3): back up, push, update banner, About counts, new icon, offline, back button from each tab. Then the owner clears the phone's test data (Chrome → Site settings → the app → Clear data) and starts fresh.
@@ -146,6 +146,14 @@ Update the **Status** section at the end of every session.
 - **Laptop checks (360 px, light and dark):** Today, log sheet back to the earliest day and forward again, Completed and Undo (with confirmation) on an earlier day, Progress Week / Month / Year, arrows, habit sheet, Habits with an old colour kept on save, Settings with theme switch, Yearly PDF card, About 0.8.0, back button to Today, `#analysis` opens Today, no horizontal scroll, no console errors. Fake data went in through a script on `127.0.0.1:8765` and was cleared afterwards; the temporary server and `.claude/launch.json` are gone.
 - **Not checked on the laptop:** offline (the built-in browser refuses service workers), the icon on a home screen, the Android back button.
 
+### Notes from Module 8 (2026-12-28)
+- **Owner approved the plan** in the project chat, including the third delete exception in section 6 (demo database only). Spec: `docs/modules/module-8.md`.
+- **Built:** `js/mode.js` (real app or demo, decided once), `js/demo-data.js` (pure, 15 tests), `js/demo.js`, `js/demo-view.js`. Test total 494 / 494 in Node, on Indian, UTC and New York time for the demo tests, and on the test page.
+- **Checked with Playwright and headless Chromium at 360 px:** the update from 0.8.0, real data identical after the update, the demo, a rebuild and offline use; the whole walkthrough; file names; Backup and Restore refused; the newcomers' card; light and dark.
+- **Not checked:** any real phone, iPhone Safari, installing from the demo link, the real Google Form.
+- **To do:** the owner creates the form, and its address goes into `FEEDBACK_URL` in `js/mode.js` (with a version bump if 0.10.0 is already merged). Until then the feedback links are hidden.
+- **Known:** Read 20 pages keeps the set time from when the demo was built, so a visitor who returns hours later the same day sees a larger "late" figure.
+
 ---
 
 ## 2. Project in one paragraph
@@ -259,7 +267,7 @@ Updates and backups are linked: updates must not touch data, and backups are the
 - The service worker may delete only its own caches (names starting with `ht-`). It must never touch IndexedDB.
 - Schema changes happen only through a Dexie version upgrade with a migration. Never delete or rename a table without a migration.
 - Every new Dexie version must ship with a matching backup migration in `MIGRATIONS` (`js/backup-logic.js`) in the same commit, so older backups always restore.
-- The only code paths allowed to delete data are Restore (after confirmation) and Undo of a single completion (after confirmation).
+- The only code paths allowed to delete data are Restore (after confirmation) and Undo of a single completion (after confirmation). One exception (owner approved, 2026-12-28): `js/demo.js` may clear and rebuild the demo database, `habit-tracker-demo`, and must refuse any other.
 - One version number, in one place. Bumping it must trigger the update banner.
 - **Before deploying any change to the data structure:** take a JSON backup on the phone first.
 - **After every deploy:** open the app on the phone, tap the update banner, and check that the record counts in the About panel are unchanged.
@@ -367,7 +375,7 @@ Updates and backups are linked: updates must not touch data, and backups are the
 - A key-value table holds: schema version, theme choice, last backup time.
 
 ### Storage format (fixed in Module 1; every later module must use it exactly)
-Database name `habit-tracker`. Dexie version 1 = Module 0 test counter. Dexie version 2 = the tables below, with `testCounter` removed.
+Database name `habit-tracker`; the demo (`?demo=1`) uses `habit-tracker-demo`, with the same tables and one extra settings key, `demoBuiltOn`. Dexie version 1 = Module 0 test counter. Dexie version 2 = the tables below, with `testCounter` removed.
 
 | Table | Primary key and indexes | Row shape |
 |---|---|---|
@@ -483,6 +491,10 @@ One module per Claude Code session. Each module ends with a commit, a deploy, th
 - Spec: `docs/modules/module-7.md`. Tab bar, Today, log sheet, Progress (Week, Month, Year), Settings with Export, new colours, Ocean palette, new icon.
 - **Done when:** the update test passes on the phone, every tab works there, and offline and the back button work.
 
+### Module 8: First-time user demo
+- Spec: `docs/modules/module-8.md`. A demo at `?demo=1` with its own database, example habits, a five-step walkthrough, a link to a Google Form, and a card for newcomers in the empty real app.
+- **Done when:** the update test passes on the phone with About counts unchanged, before and after opening the demo there, and the feedback link opens the form.
+
 ---
 
 ## 14. Working rules for Claude (chat and Claude Code)
@@ -514,7 +526,7 @@ One module per Claude Code session. Each module ends with a commit, a deploy, th
 | `index.html`, `app.js`, `styles.css`, `version.js` | App page, entry script, styles, the one version number |
 | `sw.js` | Service worker. Stays at the root so its scope covers the whole app. Every app file must be listed in `APP_FILES` |
 | `manifest.webmanifest`, `icons/` | Install details. Never change `id`, `start_url` or `scope` |
-| `js/` | App modules from Module 1 on (`dates.js`, `db.js`, `schedule.js`, views). Since Module 7: `today-view.js`, `progress-logic.js`, `progress-view.js`; `calendar-view.js` is the log sheet |
+| `js/` | App modules from Module 1 on (`dates.js`, `db.js`, `schedule.js`, views). Since Module 7: `today-view.js`, `progress-logic.js`, `progress-view.js`; `calendar-view.js` is the log sheet. Since Module 8: `mode.js` (real app or demo), `demo.js`, `demo-data.js`, `demo-view.js` |
 | `vendor/` | Third-party libraries saved locally (Dexie, Eruda, jsPDF 4.2.1; Chart.js 4.5.1 kept but unused) |
 | `tests/` | Browser test pages opened with Live Server. Not cached by the service worker |
 | `docs/modules/` | One spec per module, written before that module starts |

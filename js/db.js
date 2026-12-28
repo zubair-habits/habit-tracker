@@ -2,11 +2,13 @@
 // Schema changes happen only by adding a new db.version() with a migration.
 // Never edit or remove an existing version.
 import Dexie from '../vendor/dexie.mjs';
+import { DB_NAME, IS_DEMO } from './mode.js';
 
 // The schema version written into settings and into every backup (Module 4).
 export const SCHEMA_VERSION = 2;
 
-export const db = new Dexie('habit-tracker');
+// 'habit-tracker', or the separate demo database when the address has ?demo=1.
+export const db = new Dexie(DB_NAME);
 
 // Version 1 (Module 0): test counter only. Kept exactly as it was.
 db.version(1).stores({
@@ -29,7 +31,7 @@ let persisted = false;
 export async function openDb() {
   await db.open();
   await ensureSchemaVersion();
-  persisted = await requestPersistentStorage();
+  if (!IS_DEMO) persisted = await requestPersistentStorage();
 }
 
 // Dexie runs no upgrade function on a brand-new install, so this runs on

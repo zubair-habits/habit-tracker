@@ -3,6 +3,7 @@
 import { recordCounts, db } from './db.js';
 import { refreshAbout } from './about.js';
 import { confirmDialog } from './dialog.js';
+import { IS_DEMO } from './mode.js';
 import { onViewShown } from './views.js';
 import { bannerText, lastBackupLine, needsReminder, previewText } from './backup-logic.js';
 import {
@@ -50,6 +51,7 @@ function csvMessage(outcome) {
 }
 
 async function refreshLastBackup() {
+  if (IS_DEMO) return; // js/demo-view.js writes this line in the demo.
   const line = lastBackupLine(await getLastBackupAt(), Date.now());
   document.getElementById('backup-last').textContent = line;
 }
@@ -61,7 +63,7 @@ async function refreshBanner() {
   const [lastMs, habitCount] = await Promise.all([getLastBackupAt(), db.habits.count()]);
   if (check !== bannerCheck) return;
   const nowMs = Date.now();
-  const show = !bannerDismissed && needsReminder(lastMs, nowMs, habitCount);
+  const show = !IS_DEMO && !bannerDismissed && needsReminder(lastMs, nowMs, habitCount);
   document.getElementById('backup-banner').hidden = !show;
   if (show) document.getElementById('backup-banner-text').textContent = bannerText(lastMs, nowMs);
 }

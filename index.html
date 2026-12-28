@@ -24,6 +24,13 @@
     Update available, tap to reload
   </button>
 
+  <!-- Shown only in the demo (js/demo-view.js). -->
+  <div id="demo-bar" class="demo-bar" hidden>
+    <span class="demo-label">Demo</span>
+    <a href="./">Start my own</a>
+    <a data-feedback target="_blank" rel="noopener noreferrer" hidden>Feedback</a>
+  </div>
+
   <div class="backup-banner-area">
     <div id="backup-banner" class="card backup-banner" role="status" hidden>
       <p id="backup-banner-text"></p>
@@ -41,6 +48,16 @@
       <h1 id="today-date" class="view-title"></h1>
       <p id="today-note" class="placeholder" hidden></p>
       <ul id="today-list" class="today-list"></ul>
+      <div id="welcome" class="card welcome" hidden>
+        <p>New here? <a href="./?demo=1">See the demo</a></p>
+        <div id="welcome-install">
+          <p>Before you add habits, put the app on your home screen:</p>
+          <ul>
+            <li>Android: open this page in Chrome, tap &#8942;, then Add to Home screen.</li>
+            <li>iPhone: open this page in Safari, tap Share, then Add to Home Screen. Habits added in Safari don't move to the home-screen app.</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <section data-view="habits" hidden>
@@ -96,7 +113,7 @@
       </fieldset>
 
       <h2 class="section-label">Backup</h2>
-      <div class="card">
+      <div id="backup-card" class="card">
         <div class="dialog-buttons">
           <button class="primary" type="button" data-backup="share">Back up</button>
           <button class="secondary" type="button" data-backup="download">Download instead</button>
@@ -155,6 +172,22 @@
       </div>
     </section>
   </main>
+
+  <!-- The demo's walkthrough (js/demo-view.js). -->
+  <section id="tour" class="tour" aria-label="Walkthrough" hidden>
+    <p id="tour-count" class="tour-count"></p>
+    <p id="tour-text" class="tour-text" aria-live="polite"></p>
+    <div id="tour-steps" class="tour-buttons">
+      <button id="tour-skip" class="secondary" type="button">Skip</button>
+      <button id="tour-back" class="secondary" type="button">Back</button>
+      <button id="tour-next" class="primary" type="button">Next</button>
+    </div>
+    <div id="tour-end" class="dialog-buttons" hidden>
+      <a class="button-link primary-link" href="./">Start my own</a>
+      <a class="button-link" data-feedback target="_blank" rel="noopener noreferrer" hidden>Give feedback</a>
+      <button id="tour-explore" class="secondary" type="button">Keep exploring</button>
+    </div>
+  </section>
 
   <nav id="tab-bar" class="tab-bar" aria-label="Sections">
     <button type="button" data-go="main" aria-label="Today">

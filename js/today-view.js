@@ -5,6 +5,7 @@ import { dayEntries, formatClock, formatDeviation } from './calendar-logic.js';
 import { completionsBetween } from './completions.js';
 import { parseDateStr, todayStr } from './dates.js';
 import { listHabits } from './habits.js';
+import { IS_DEMO } from './mode.js';
 import { onViewShown } from './views.js';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -49,6 +50,13 @@ function renderTabDate(today) {
   el('tab-today-date').textContent = Number(today.slice(8));
 }
 
+// The card for newcomers: only in the real app, and only while it holds no habits at all.
+function renderWelcome(habits) {
+  const onHomeScreen = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  el('welcome').hidden = IS_DEMO || habits.length > 0;
+  el('welcome-install').hidden = onHomeScreen;
+}
+
 export async function renderToday() {
   const render = ++renderCount;
   const today = todayStr();
@@ -57,6 +65,7 @@ export async function renderToday() {
 
   const date = parseDateStr(today);
   renderTabDate(today);
+  renderWelcome(habits);
   el('today-weekday').textContent = WEEKDAYS[date.getDay()];
   el('today-date').textContent = `${date.getDate()} ${MONTHS[date.getMonth()]}`;
 

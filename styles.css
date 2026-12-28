@@ -1060,3 +1060,131 @@ button.danger-solid {
   outline: none;
 }
 
+
+/* ---------- Module 8: demo and first-time visitors ---------- */
+
+.demo-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: env(safe-area-inset-top) 16px 0;
+  background: var(--tint);
+  font-size: 0.875rem;
+}
+
+.demo-label {
+  margin-right: auto;
+  font-weight: 700;
+}
+
+.demo-bar a,
+.welcome a {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.demo-bar a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.demo-bar[hidden],
+.demo-bar a[hidden],
+.tour-buttons[hidden],
+#tour-end[hidden],
+.button-link[hidden] {
+  display: none;
+}
+
+.tour {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  z-index: 5;
+  width: calc(100% - 16px);
+  max-width: 464px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  border: 2px solid var(--brand);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.tour-count {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.tour-text {
+  margin: 0 0 12px;
+}
+
+.tour-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 8px;
+}
+
+.tour-buttons button:disabled,
+#backup-card button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Room to scroll the page clear of the walkthrough card. */
+.touring .app-main {
+  padding-bottom: calc(300px + env(safe-area-inset-bottom));
+}
+
+.tour-target {
+  outline: 3px solid var(--brand);
+  outline-offset: 4px;
+  border-radius: 12px;
+  scroll-margin: 60px 0 250px;
+}
+
+.tab-bar .tour-target {
+  border-radius: 50%;
+}
+
+.button-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.primary-link {
+  border: 0;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 600;
+}
+
+.welcome p {
+  margin: 0;
+}
+
+#welcome-install {
+  margin-top: 12px;
+}
+
+.welcome ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.welcome li + li {
+  margin-top: 4px;
+}

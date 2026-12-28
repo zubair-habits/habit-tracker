@@ -4,6 +4,7 @@ import { canShareFile, downloadFile, shareFile } from './backup.js';
 import { todayStr } from './dates.js';
 import { db } from './db.js';
 import { listHabits } from './habits.js';
+import { FILE_PREFIX } from './mode.js';
 import { onViewShown } from './views.js';
 import {
   CANVAS_HEIGHT, CANVAS_WIDTH, drawYear, PAGE_HEIGHT_MM, PAGE_WIDTH_MM,
@@ -69,7 +70,7 @@ function buildPdf(JsPdf) {
   const doc = new JsPdf({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
   doc.setProperties({ title: `Habit Tracker ${year}` });
   doc.addImage(el.canvas, 'PNG', 0, 0, PAGE_WIDTH_MM, PAGE_HEIGHT_MM, undefined, 'FAST');
-  return new File([doc.output('blob')], pdfFileName(year), { type: 'application/pdf' });
+  return new File([doc.output('blob')], FILE_PREFIX + pdfFileName(year), { type: 'application/pdf' });
 }
 
 // The PDF is built ahead of time, so a tap only shares the ready file: Chrome allows a
