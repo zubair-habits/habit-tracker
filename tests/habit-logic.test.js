@@ -6,7 +6,7 @@ import {
   PALETTE, normaliseName, validateInput, scheduleFromInput, currentVersion, sameSchedule,
   buildNewHabit, applyEdit, lastCountedDay, countDays, discontinueMessage, applyDiscontinue,
   applyRestart, findByName, mostRecentlyDiscontinued, firstFreeColour, describeSchedule,
-  describeHistory,
+  describeHistory, isPastOneTime,
 } from '../js/habit-logic.js';
 import { buildCompletion } from '../js/calendar-logic.js';
 import { at, COMPLETIONS, gym, read, walk } from './analysis-fixture.js';
@@ -70,6 +70,9 @@ function usesColours(...colours) {
 const hasErrors = (changes, today = TODAY) => validateInput(input(changes), today).length > 0;
 
 // [label, actual function, expected]
+const oneTimeInput = { name: 'Dentist', colour: '#0077b6', repeat: false, days: [], date: '2026-10-20', setTime: '18:00' };
+const oneTime = buildNewHabit(oneTimeInput, '2026-10-01', 'one-time', 1);
+
 const cases = [
   // Validation
   ['Name of spaces only is refused', () => hasErrors({ name: '   ' }), true],
@@ -197,6 +200,11 @@ const cases = [
   // Labels
   ['Label: every day', () => describeSchedule({ repeat: true, days: EVERY_DAY, date: null, setTime: '06:00' }), 'Every day · 06:00'],
   ['Label: some days', () => describeSchedule({ repeat: true, days: [1, 3, 5], date: null, setTime: '07:00' }), 'Mon, Wed, Fri · 07:00'],
+  ['isPastOneTime: a one-time date gone by', () => isPastOneTime(oneTime, '2026-10-21'), true],
+  ['isPastOneTime: not on the day itself', () => isPastOneTime(oneTime, '2026-10-20'), false],
+  ['isPastOneTime: not before the day', () => isPastOneTime(oneTime, '2026-10-19'), false],
+  ['isPastOneTime: moved to a later date', () => isPastOneTime(applyEdit(oneTime, { ...oneTimeInput, date: '2026-10-30' }, '2026-10-21'), '2026-10-22'), false],
+  ['isPastOneTime: never for a weekly habit', () => isPastOneTime(gym, '2027-10-21'), false],
   ['Label: one time', () => describeSchedule({ repeat: false, days: [], date: '2026-10-20', setTime: '18:00' }), 'Once · Tue 20 Oct 2026 · 18:00'],
 ];
 

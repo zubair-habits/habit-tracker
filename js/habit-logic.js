@@ -86,6 +86,12 @@ export function currentVersion(habit, today) {
   return habit.schedule[habit.schedule.length - 1];
 }
 
+// True for a one-time habit whose date has gone by. The Habits view lists these apart.
+export function isPastOneTime(habit, today) {
+  const version = currentVersion(habit, today);
+  return !version.repeat && version.date < today;
+}
+
 // Compares everything except "from".
 export function sameSchedule(a, b) {
   return a.repeat === b.repeat

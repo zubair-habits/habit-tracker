@@ -12,7 +12,7 @@ A short guide for the owner. Claude Code is Claude working inside your project f
    - Click the **folder** control next to it and choose `C:\Users\zzuba\mera wala\app_3`.
    - Click the **permission mode** (it may say `Auto`) and choose **Manual**, so Claude asks before every edit and command.
    - Click the **model picker** (it shows e.g. `Opus 5.5`). If the Fable row says **"Requires usage credits"**, keep Opus.
-3. Paste the start message from step 5 below and press Enter.
+3. Say what you want in plain words and press Enter, for example "Read CLAUDE.md, then fix …".
 4. Pushing: when Claude asks you to push, open the **Terminal** pane (the `>_` button at the top right, or Ctrl+`), type `git push` and press Enter.
 
 ### In the terminal (alternative)
@@ -29,15 +29,20 @@ A short guide for the owner. Claude Code is Claude working inside your project f
 4. Choose the model: type `/model` and press Enter.
    - If the **Fable** row says **"Requires usage credits"**, Fable would cost extra money. Choose **Opus** instead.
    - Otherwise choose Fable. Arrow keys move, Enter selects.
-5. Start the module.
-   - **Module 1 (first time only):** paste this and press Enter:
-     ```
-     Read CLAUDE.md fully, then docs/modules/module-1.md fully. Build Module 1 by following that file's steps in order, one step at a time, explaining each step in plain words and waiting for my approval before doing it.
-     ```
-     Step 1 of Module 1 installs a shortcut command, so after that:
-   - **Module 2 onwards:** type `/build-module 2` (or 3, 4 …) and press Enter.
+5. Say what you want.
+   - **A fix or a small change:** describe it in plain words, for example "Read CLAUDE.md, then fix …".
+   - **A new module:** ask Claude to write its spec first, `docs/modules/module-N.md`. Once you approve the spec, type `/build-module N` with that number.
 
-   That is the whole instruction. Claude reads `CLAUDE.md` and the module's spec, then walks you through every step.
+   Claude reads `CLAUDE.md` first, then explains each step.
+
+### Changes that arrive as a pull request
+
+A pull request is a proposed change on GitHub that is not live yet.
+
+1. Wait for the green tick beside **Tests** on the pull request's page.
+2. Back up on the phone (Settings → Back up).
+3. Press **Merge pull request**. This publishes the app.
+4. Open the app on the phone, tap the update banner, and check that the counts in Settings → About have not changed.
 
 ## 2. Answering Claude
 
@@ -69,14 +74,14 @@ Press the number, or use the arrow keys and Enter.
 
 ## 4. If you stop halfway
 
-- **Closed the window or ran out of usage:** reopen PowerShell, `cd` to the folder, then run `claude --continue` to pick up the last conversation. If that fails, start `claude` and type `/build-module 1` again; Claude reads Status and continues from the right step.
+- **Closed the window or ran out of usage:** reopen PowerShell, `cd` to the folder, then run `claude --continue` to pick up the last conversation. If that fails, start `claude` and type `/build-module N` again, with the module's number; Claude reads Status and continues from the right step.
 - **Usage limit reached:** Claude stops at the end of a step and commits without pushing. Nothing goes to your phone until the module is finished.
 
 ## 5. When something goes wrong
 
 1. Press `Esc`.
 2. Tell Claude in plain words what you saw, for example "the test page shows 2 FAIL" or "the phone shows a white screen".
-3. If Claude fails on the same problem two or three times, copy the error text and Claude's last message, and bring them to the claude.ai **PWAs** project chat.
+3. If Claude fails on the same problem two or three times, copy the error text and Claude's last message, and bring them to the **PWA-HabitTracker** project on claude.ai.
 
 ## 6. Testing tools Claude will ask you to use
 

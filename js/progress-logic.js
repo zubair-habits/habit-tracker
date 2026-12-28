@@ -228,8 +228,8 @@ export function progressModel(habits, completions, kind, offset, today) {
   };
 }
 
-// The row sheet's figures for one habit and period, in the same shape as
-// habitSummary in js/analysis-logic.js, so its text helpers can be reused.
+// The row sheet's figures for one habit and period, for the text helpers in
+// js/analysis-logic.js.
 export function periodSummary(habit, completions, from, to, today) {
   const lastDay = lastDayIn(habit, completions, to, today);
   const { x, y } = lastDay < from ? { x: 0, y: 0 } : countDays(habit, completions, lastDay, from);

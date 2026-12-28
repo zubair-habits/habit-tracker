@@ -30,6 +30,17 @@ function sheetTitle(date, today) {
   return date === today ? `Today, ${day}` : `${WEEKDAYS[isoWeekday(date) - 1]} ${day}`;
 }
 
+// The question asked before any Undo, here and on Today. Resolves to true or false.
+export function confirmUndo(habit, completion) {
+  return confirmDialog({
+    title: 'Undo completion?',
+    message: `${habit.name}, ${formatDate(completion.date)}, completed at ${formatClock(completion.completedAt)}. Remove this completion?`,
+    confirmLabel: 'Remove',
+    cancelLabel: 'Keep',
+    danger: true,
+  });
+}
+
 // ---------- The sheet ----------
 
 function showSheetError(message) {
@@ -175,14 +186,7 @@ function onMark(habit, date) {
 
 function onUndo(habit, completion) {
   return write(async () => {
-    const yes = await confirmDialog({
-      title: 'Undo completion?',
-      message: `${habit.name}, ${formatDate(completion.date)}, completed at ${formatClock(completion.completedAt)}. Remove this completion?`,
-      confirmLabel: 'Remove',
-      cancelLabel: 'Keep',
-      danger: true,
-    });
-    if (yes) await undoCompletion(habit.id, completion.date);
+    if (await confirmUndo(habit, completion)) await undoCompletion(habit.id, completion.date);
   });
 }
 
