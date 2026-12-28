@@ -152,6 +152,7 @@ Update the **Status** section at the end of every session.
 - **Today is now tappable (reverses Module 7, owner approved):** a round button on each card marks the habit done, or undoes it after the usual question. A tap after midnight on yesterday's cards marks nothing and shows the new day. Today also shows "2 of 5 done" and the extras done today.
 - **Past group:** active one-time habits whose date has gone by are listed under "Past" in Habits (`isPastOneTime`). Their stored status does not change.
 - **Look:** the + beside Habits is 44 px, and future dates and disabled arrows are darker.
+- **Palette (owner decision, 2026-12-29):** the eight Ocean colours plus coral, amber, rose and plum, in an order that alternates cool and warm. Existing habits keep their stored colour.
 - **Automatic tests:** `.github/workflows/tests.yml` runs every test file in Node on Indian, UTC and New York time, on pull requests and on `main`. `tests/check-app-files.mjs` checks `APP_FILES` against what the app loads.
 - **Deleted (owner approved):** `js/analysis-view.js`, `js/charts.js`, `vendor/chart.umd.min.js`, and the parts of `js/analysis-logic.js` only they used, with their tests. The remaining figure tests now run against `periodSummary`, which the app uses. Test total 465 / 465.
 - **Checked with Playwright and headless Chromium at 360 px:** the update from 0.8.0 through the banner with every stored row identical, each change above, light and dark, offline including the PDF.
@@ -252,6 +253,7 @@ A personal habit tracker that runs as an installable web app (PWA) on one Androi
 | Month calendar on open, top-corner menu, green theme | Today tab, bottom tab bar, clear indigo theme, Ocean habit palette | Owner redesign (Module 7) |
 | Analysis with Last 30 days / This month / All time, Chart.js | Progress with Week / Month / Year and back arrows, charts drawn as SVG | Owner redesign (Module 7) |
 | Today only for reading, marking in the log sheet (Module 7) | Today cards can be marked directly; + stays for other days and extras | Owner decision, 2026-12-29 |
+| Ocean habit palette, eight blues and greens (Module 7) | Twelve colours: Ocean plus coral, amber, rose and plum | Owner decision, 2026-12-29 |
 | Specs written in the claude.ai planning chat | Specs written and built in the Claude Code session | Owner decision, 2026-11-15 |
 
 ---

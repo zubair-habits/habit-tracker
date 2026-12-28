@@ -317,14 +317,14 @@ details .habit-list {
 /* The chosen colour has a tick and a ring, so it is not shown by colour alone. */
 .swatches {
   display: grid;
-  grid-template-columns: repeat(5, 44px);
+  grid-template-columns: repeat(6, minmax(0, 44px));
   justify-content: space-between;
-  gap: 8px;
+  gap: 8px 6px;
 }
 
 .swatch {
-  width: 44px;
-  height: 44px;
+  width: 100%;
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
   border-radius: 50%;

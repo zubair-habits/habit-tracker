@@ -13,8 +13,8 @@ import { at, COMPLETIONS, gym, read, walk } from './analysis-fixture.js';
 
 const TODAY = '2026-11-10'; // a Tuesday
 const RED = '#0077b6'; // first in the palette
-const ORANGE = '#2a9d8f'; // second
-const AMBER = '#48cae4'; // third
+const ORANGE = '#e76f51'; // second
+const TEAL = '#2a9d8f'; // third
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 
 function input(changes = {}) {
@@ -193,7 +193,7 @@ const cases = [
   }, ['a', ['b']]],
   ['findByName with no match', () => findByName([activeGym], 'Run'), { active: null, discontinued: [] }],
   ['Most recently discontinued wins', () => mostRecentlyDiscontinued([oldestStop, newestStop]).id, 'new'],
-  ['First free colour after Red and Orange is Amber', () => firstFreeColour(usesColours(RED, ORANGE)), AMBER],
+  ['First free colour after Red and Orange is Teal', () => firstFreeColour(usesColours(RED, ORANGE)), TEAL],
   ['All colours used gives Red', () => firstFreeColour(usesColours(...PALETTE.map((c) => c.value))), RED],
   ['Discontinued habits do not use up a colour', () => firstFreeColour([{ ...oldGym, colour: RED }]), RED],
 

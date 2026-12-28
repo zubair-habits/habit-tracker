@@ -5,11 +5,17 @@
 import { isScheduled } from './schedule.js';
 import { addDays, isoWeekday, parseDateStr, toDateStr } from './dates.js';
 
+// Cool and warm colours alternate, so firstFreeColour gives colours that are easy to
+// tell apart. Stored colours never change when this list does.
 export const PALETTE = [
   { name: 'Deep blue', value: '#0077b6' },
+  { name: 'Coral', value: '#e76f51' },
   { name: 'Teal', value: '#2a9d8f' },
-  { name: 'Sky', value: '#48cae4' },
+  { name: 'Amber', value: '#d98a00' },
   { name: 'Navy', value: '#264653' },
+  { name: 'Rose', value: '#d1495b' },
+  { name: 'Sky', value: '#48cae4' },
+  { name: 'Plum', value: '#8e4585' },
   { name: 'Seafoam', value: '#7fc8c0' },
   { name: 'Cornflower', value: '#5390d9' },
   { name: 'Cyan', value: '#00b4d8' },
