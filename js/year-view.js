@@ -18,6 +18,7 @@ const PREPARING = 'Preparing PDF…';
 const LOAD_FAILED = "PDF maker couldn't load.";
 const BUILD_FAILED = "PDF couldn't be made.";
 
+let made = false; // true once Make PDF is tapped, until the figures may have changed
 let habits = [];
 let completions = [];
 let today = '';
@@ -93,8 +94,18 @@ async function preparePdf(page) {
   setButtons(true);
 }
 
+// Drawing the page and building the PDF can take seconds on a phone, so nothing is
+// built until Make PDF is tapped. After that, changing the year or ticks redraws it.
 function redraw() {
   stopBuilding();
+  el.make.hidden = made;
+  el.save.hidden = !made;
+  if (!made) {
+    el.message.hidden = true;
+    el.canvas.hidden = true;
+    setStatus('');
+    return;
+  }
   const model = pageModel(habits, completions, year, [...ticked], today);
   el.message.textContent = model.error ?? '';
   el.message.hidden = !model.error;
@@ -109,14 +120,15 @@ function redraw() {
   buildTimer = setTimeout(() => preparePdf(page), BUILD_DELAY_MS);
 }
 
-function renderTickList() {
+// unticked: habits to leave without a tick, when the list is drawn again for new data.
+function renderTickList(unticked = new Set()) {
   const list = habitsForYear(habits, completions, year);
-  ticked = new Set(list.map((h) => h.id));
+  ticked = new Set(list.map((h) => h.id).filter((id) => !unticked.has(id)));
   el.list.hidden = list.length === 0;
   el.list.replaceChildren(...list.map((habit) => {
     const box = document.createElement('input');
     box.type = 'checkbox';
-    box.checked = true;
+    box.checked = ticked.has(habit.id);
     box.addEventListener('change', () => {
       if (box.checked) ticked.add(habit.id);
       else ticked.delete(habit.id);
@@ -144,19 +156,42 @@ function chooseYear(chosen) {
   redraw();
 }
 
-async function open() {
-  stopBuilding();
+// Reads the data. Returns false if the card was closed or reopened meanwhile.
+async function readData() {
   const thisOpen = ++openCount;
   const [readHabits, readCompletions] = await Promise.all([listHabits(), db.completions.toArray()]);
-  if (thisOpen !== openCount) return;
+  if (thisOpen !== openCount) return false;
   habits = readHabits;
   completions = readCompletions;
   today = todayStr();
+  return true;
+}
+
+async function open() {
+  made = false;
+  redraw();
+  if (!await readData()) return;
 
   const years = yearOptions(habits, today);
   el.year.replaceChildren(...years.map((y) => new Option(String(y), String(y))));
   el.year.value = String(years[0]);
   chooseYear(years[0]);
+}
+
+// Make PDF reads the data again, so the page is right even after midnight.
+async function make() {
+  if (!await readData()) return;
+  made = true;
+  redraw();
+}
+
+// Something was logged over Settings. The year and ticks stay; the PDF must be made again.
+async function dataLogged() {
+  const unticked = new Set(habitsForYear(habits, completions, year).map((h) => h.id).filter((id) => !ticked.has(id)));
+  made = false;
+  redraw();
+  if (!await readData()) return;
+  renderTickList(unticked);
 }
 
 function close() {
@@ -197,6 +232,8 @@ export function initYearView() {
   el.list = document.getElementById('year-habits');
   el.message = document.getElementById('year-message');
   el.canvas = document.getElementById('year-preview');
+  el.make = document.getElementById('year-make');
+  el.save = document.getElementById('year-save');
   el.share = document.getElementById('year-share');
   el.download = document.getElementById('year-download');
   el.status = document.getElementById('year-status');
@@ -205,6 +242,12 @@ export function initYearView() {
   el.canvas.height = CANVAS_HEIGHT;
 
   el.year.addEventListener('change', () => chooseYear(Number(el.year.value)));
+  el.make.addEventListener('click', () => {
+    make().catch((err) => {
+      console.error('Yearly PDF card failed:', err);
+      setStatus(BUILD_FAILED, true);
+    });
+  });
   el.share.addEventListener('click', () => save(sharePdf));
   el.download.addEventListener('click', () => save(downloadPdf));
 
@@ -213,6 +256,11 @@ export function initYearView() {
     else close();
   };
   onViewShown(show);
+  document.addEventListener('ht-data-changed', () => {
+    if (!document.querySelector('[data-view="settings"]').hidden) {
+      dataLogged().catch((err) => console.error('Yearly PDF card failed:', err));
+    }
+  });
 
   // The app may have opened directly at #settings, before this listener existed.
   if (!document.querySelector('[data-view="settings"]').hidden) show('settings');

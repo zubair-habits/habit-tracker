@@ -10,7 +10,7 @@ Update the **Status** section at the end of every session.
 
 ## 1. Status
 
-- **Phase:** Module 8 (first-time user demo) built in a cloud session (2026-12-28), in a pull request, **not merged**; the phone tests are to do. Module 7 is on `main`; its phone tests are not recorded here. Modules 0 to 6 are complete.
+- **Phase:** Module 8 (first-time user demo) built in a cloud session (2026-12-28 and 29), in a pull request until the owner merges it. Modules 0 to 7 and the app review changes are on `main`: 0.9.0 was merged on 2026-12-29 (pull request #5, commit `629e125`), and the owner reported its phone check as done, without giving the About numbers.
 - **Real daily use started (2026-11-05).** The test habits may now be discontinued or kept; all data from here on is real.
 - **Done:**
   - GitHub organisation `zubair-habits` created.
@@ -28,10 +28,10 @@ Update the **Status** section at the end of every session.
   - **Module 4 (2026-11-05):** backup and restore. **Back up** shares `habit-backup-<date>.txt` (JSON inside), **Download instead** saves `.json`, Restore accepts both and judges by contents, with checks, a preview and one replace transaction. CSV export, 7-day banner, Last backup in Settings and About. New files `js/backup-logic.js` (88 / 88 test cases pass), `js/backup.js`, `js/backup-view.js`. No database version change (schema still 2). Phone part 1 passed on 0.5.0, part 2 on 0.5.1, part 3 passed: after deleting the site data, Restore from Drive brought everything back.
   - **Module 5 (2026-11-05):** the Analysis view: range buttons, Overview chart, a card per habit with percentage, streaks, timing and on-time, late, missed and extra counts, and weekly and timing charts on tap. Chart.js 4.5.1 in `vendor/`. Counting now uses `isScheduled`, never the stored `extra` flag, in `countDays`, `lastCountedDay`, Analysis and the CSV `Extra` column. New files `js/analysis-logic.js` (74 / 74 test cases pass), `js/charts.js`, `js/analysis-view.js`. No database version change (schema still 2). Test page total 346 / 346. Laptop checks passed. Phone part 1 passed on 0.6.0, part 2 on 0.6.1.
   - **Module 6 (2026-11-06):** the Yearly PDF card in Export: year picker, tick boxes (at most 10 habits), a preview, and **Share PDF** or **Download instead** for a one-page A4 landscape PDF with one year grid per habit. jsPDF 4.2.1 in `vendor/`. New files `js/year-logic.js` (77 / 77 test cases pass), `js/year-draw.js`, `js/year-view.js`. No database version change (schema still 2). Test page total 423 / 423. Laptop checks passed except comparing the opened PDF with the preview, which the phone covered. Phone part 1 passed on 0.7.0, part 2 on 0.7.1.
-- **Current version:** `0.8.0` on `main`; `0.10.0` in the Module 8 pull request (0.8.1 and 0.9.0 are left for the app review of 2026-12-28). The only place it is set is `version.js`; `js/about.js`, `js/backup.js` and `sw.js` (a module service worker) import it.
+- **Current version:** `0.9.0` on `main` since 2026-12-29; `0.10.0` in the Module 8 pull request. The only place it is set is `version.js`; `js/about.js`, `js/backup.js` and `sw.js` (a module service worker) import it.
 - **Module 0 decisions:** CSP loosened only for Eruda (inline styles, `data:` fonts/images; no `unsafe-eval`); version lives only in `version.js`; updates wait for the banner tap; offline is cache-first; icon is white "12" on black with green theme colour kept; owner runs `git push` and downloads via `!` (Git Bash).
 - **Permanent app address:** `https://zubair-habits.github.io/habit-tracker/`
-- **Next:** Module 7 phone tests (spec section 11, step 3): back up, push, update banner, About counts, new icon, offline, back button from each tab. Then the owner clears the phone's test data (Chrome → Site settings → the app → Clear data) and starts fresh.
+- **Next:** the owner backs up on the phone, merges the Module 8 pull request, then does the phone checks in `docs/modules/module-8.md`. **Do not clear the phone's data** unless the owner confirms it holds nothing real.
 - **Manifest colours (done by the owner, 2026-11-15):** `theme_color` `#4b50c8`, `background_color` `#f3f4fb`. Claude cannot edit that file (deny rule in `.claude/settings.json`); `id`, `start_url` and `scope` are unchanged.
 - **To do once a habit has a week of real data:** repeat the Module 5 manual count (see Notes from Module 5).
 
@@ -146,10 +146,23 @@ Update the **Status** section at the end of every session.
 - **Laptop checks (360 px, light and dark):** Today, log sheet back to the earliest day and forward again, Completed and Undo (with confirmation) on an earlier day, Progress Week / Month / Year, arrows, habit sheet, Habits with an old colour kept on save, Settings with theme switch, Yearly PDF card, About 0.8.0, back button to Today, `#analysis` opens Today, no horizontal scroll, no console errors. Fake data went in through a script on `127.0.0.1:8765` and was cleared afterwards; the temporary server and `.claude/launch.json` are gone.
 - **Not checked on the laptop:** offline (the built-in browser refuses service workers), the icon on a home screen, the Android back button.
 
+### Notes from the app review (2026-12-28 and 29)
+- **Asked for by the owner:** a review of every file, then the numbered changes the owner approved. No data rule and no database version changed (schema still 2).
+- **Fixed:** Progress was blank when the app opened or reloaded at `#progress`. Habits percentages and the Yearly PDF stayed old after logging with + over those tabs. Opening Settings built the PDF every time; now **Make PDF** builds it, and logging something or reopening Settings asks for it again. A start-up failure shows a message and a Reload button.
+- **Today is now tappable (reverses Module 7, owner approved):** a round button on each card marks the habit done, or undoes it after the usual question. A tap after midnight on yesterday's cards marks nothing and shows the new day. Today also shows "2 of 5 done" and the extras done today.
+- **Past group:** active one-time habits whose date has gone by are listed under "Past" in Habits (`isPastOneTime`). Their stored status does not change.
+- **Look:** the + beside Habits is 44 px, and future dates and disabled arrows are darker.
+- **Palette (owner decision, 2026-12-29):** the eight Ocean colours plus coral, amber, rose and plum, in an order that alternates cool and warm. Existing habits keep their stored colour.
+- **Automatic tests:** `.github/workflows/tests.yml` runs every test file in Node on Indian, UTC and New York time, on pull requests and on `main`. `tests/check-app-files.mjs` checks `APP_FILES` against what the app loads.
+- **Deleted (owner approved):** `js/analysis-view.js`, `js/charts.js`, `vendor/chart.umd.min.js`, and the parts of `js/analysis-logic.js` only they used, with their tests. The remaining figure tests now run against `periodSummary`, which the app uses. Test total 465 / 465.
+- **Checked with Playwright and headless Chromium at 360 px:** the update from 0.8.0 through the banner with every stored row identical, each change above, light and dark, offline including the PDF.
+- **Phone check:** the owner reported it as done on 2026-12-29, without the About numbers.
+- **Decided against:** upgrading Dexie, dropping Eruda from the offline copy, stricter checks for hand-edited backups, merging repeated helper code.
+
 ### Notes from Module 8 (2026-12-28)
 - **Owner approved the plan** in the project chat, including the third delete exception in section 6 (demo database only). Spec: `docs/modules/module-8.md`.
-- **Built:** `js/mode.js` (real app or demo, decided once), `js/demo-data.js` (pure, 15 tests), `js/demo.js`, `js/demo-view.js`. Test total 494 / 494 in Node, on Indian, UTC and New York time for the demo tests, and on the test page.
-- **Checked with Playwright and headless Chromium at 360 px:** the update from 0.8.0, real data identical after the update, the demo, a rebuild and offline use; the whole walkthrough; file names; Backup and Restore refused; the newcomers' card; light and dark.
+- **Built:** `js/mode.js` (real app or demo, decided once), `js/demo-data.js` (pure, 15 tests), `js/demo.js`, `js/demo-view.js`. Test total 480 / 480 in Node and on the test page, after merging 0.9.0.
+- **Checked with Playwright and headless Chromium at 360 px:** the update from 0.9.0, real data identical after the update, the demo, a rebuild and offline use; the whole walkthrough; file names; Backup and Restore refused; the newcomers' card; light and dark.
 - **Not checked:** any real phone, iPhone Safari, installing from the demo link, sending a real answer through the form.
 - **Google Form:** the owner created it on 2026-12-29 with a script Claude wrote (Apps Script, not in the repository). Its public address is `FEEDBACK_URL` in `js/mode.js`. The page opened without a sign-in and showed all five questions. The edit link is private and must never be committed.
 - **Known:** Read 20 pages keeps the set time from when the demo was built, so a visitor who returns hours later the same day sees a larger "late" figure.
@@ -180,7 +193,7 @@ A personal habit tracker that runs as an installable web app (PWA) on one Androi
 ## 4. Features (final)
 
 ### Main screen (Module 7)
-- Opens on **Today**: a card per habit scheduled today, with its set time and, once done, the completion time and how early or late.
+- Opens on **Today**: a card per habit scheduled today, with its set time and, once done, the completion time and how early or late. The round button on a card marks it done or undoes it. A line shows how many are done, and extras done today are listed below.
 - Bottom tab bar, icons only: Today, Habits, + (log sheet), Progress, Settings. Export lives in Settings.
 - The month calendar was removed in Module 7; Progress Month shows each day as a ring instead.
 
@@ -196,7 +209,7 @@ A personal habit tracker that runs as an installable web app (PWA) on one Androi
 - **Re-adding a name that already exists:** ask whether to merge with the old record (continue it) or start a new record under a different name.
 
 ### Recording a completion
-- Tap + → move to the day with the arrows (today or earlier) → tap "Completed" beside the habit.
+- For today: tap the round button on the habit's card. For any day, or an extra: tap + → move to the day with the arrows (today or earlier) → tap "Completed" beside the habit.
 - The app saves the exact time of the tap and shows the deviation from the set time immediately.
 - **One completion per habit per day.**
 - **Undo:** a mistaken completion can be removed after a confirmation.
@@ -247,6 +260,8 @@ A personal habit tracker that runs as an installable web app (PWA) on one Androi
 | Single year grid with a dot per habit per day | One small grid per habit, stacked, up to 10 per page | Six dots in a 5 mm square are unreadable on paper |
 | Month calendar on open, top-corner menu, green theme | Today tab, bottom tab bar, clear indigo theme, Ocean habit palette | Owner redesign (Module 7) |
 | Analysis with Last 30 days / This month / All time, Chart.js | Progress with Week / Month / Year and back arrows, charts drawn as SVG | Owner redesign (Module 7) |
+| Today only for reading, marking in the log sheet (Module 7) | Today cards can be marked directly; + stays for other days and extras | Owner decision, 2026-12-29 |
+| Ocean habit palette, eight blues and greens (Module 7) | Twelve colours: Ocean plus coral, amber, rose and plum | Owner decision, 2026-12-29 |
 | Specs written in the claude.ai planning chat | Specs written and built in the Claude Code session | Owner decision, 2026-11-15 |
 
 ---
@@ -307,7 +322,7 @@ Updates and backups are linked: updates must not touch data, and backups are the
 - **Other people using the same link** get their own empty storage on their own device. They cannot see the owner's data, and the owner cannot see theirs. Anyone who forks the repository gets the code only.
 - **Separate origin:** the app is hosted under the `zubair-habits` organisation so its storage is isolated from every other GitHub Pages app (browsers isolate storage by domain, not by folder).
 - **Content Security Policy:** the app may load files only from itself and may not send data to any other website (`connect-src 'self'`).
-- **No outside scripts:** all libraries (Dexie, Chart.js, jsPDF, Eruda) are saved inside the repository in `vendor/`. Nothing is loaded from a CDN.
+- **No outside scripts:** all libraries (Dexie, jsPDF, Eruda) are saved inside the repository in `vendor/`. Nothing is loaded from a CDN.
 
 ### Rules
 - Two-factor authentication on the GitHub account. No collaborators on the repository.
@@ -331,7 +346,7 @@ Updates and backups are linked: updates must not touch data, and backups are the
 | Build step | None. Files run in the browser as written |
 | Hosting | GitHub Pages, branch `main`, root folder; includes a `.nojekyll` file |
 | Local storage | IndexedDB through Dexie.js (in `vendor/`) |
-| Charts | SVG drawn by `js/progress-view.js` (Chart.js in `vendor/` is no longer used since Module 7) |
+| Charts | SVG drawn by `js/progress-view.js` (Chart.js was removed in 0.9.0) |
 | PDF | Canvas drawing + jsPDF (in `vendor/`) |
 | Debug console | Eruda (in `vendor/`), loaded only when the address ends in `?debug=1` |
 | Local testing | VS Code Live Server extension; Chrome DevTools phone-sized view |
@@ -527,8 +542,9 @@ One module per Claude Code session. Each module ends with a commit, a deploy, th
 | `sw.js` | Service worker. Stays at the root so its scope covers the whole app. Every app file must be listed in `APP_FILES` |
 | `manifest.webmanifest`, `icons/` | Install details. Never change `id`, `start_url` or `scope` |
 | `js/` | App modules from Module 1 on (`dates.js`, `db.js`, `schedule.js`, views). Since Module 7: `today-view.js`, `progress-logic.js`, `progress-view.js`; `calendar-view.js` is the log sheet. Since Module 8: `mode.js` (real app or demo), `demo.js`, `demo-data.js`, `demo-view.js` |
-| `vendor/` | Third-party libraries saved locally (Dexie, Eruda, jsPDF 4.2.1; Chart.js 4.5.1 kept but unused) |
-| `tests/` | Browser test pages opened with Live Server. Not cached by the service worker |
+| `vendor/` | Third-party libraries saved locally (Dexie, Eruda, jsPDF 4.2.1) |
+| `tests/` | Browser test pages opened with Live Server; the same files run in Node. Not cached by the service worker |
+| `.github/workflows/tests.yml` | Runs the tests on GitHub for every pull request and every push to `main` |
 | `docs/modules/` | One spec per module, written before that module starts |
 | `docs/HOW-TO-USE-CLAUDE-CODE.md` | Beginner guide for the owner |
 | `.claude/skills/build-module/SKILL.md` | The `/build-module N` command (created in Module 1 step 1 from `docs/setup/build-module-SKILL.md`; edit both together) |

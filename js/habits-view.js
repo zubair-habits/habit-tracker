@@ -6,7 +6,7 @@ import { todayStr } from './dates.js';
 import { choiceDialog, closeAllDialogs, confirmDialog } from './dialog.js';
 import {
   PALETTE, countDays, currentVersion, describeHistory, describeSchedule, findByName, firstFreeColour,
-  lastCountedDay, mostRecentlyDiscontinued, normaliseName, validateInput,
+  isPastOneTime, lastCountedDay, mostRecentlyDiscontinued, normaliseName, validateInput,
 } from './habit-logic.js';
 import {
   addHabit, daysOfHistory, discontinueHabit, discontinuePreview, editHabit, listHabits, restartHabit,
@@ -72,11 +72,19 @@ async function renderList() {
   const today = todayStr();
   const [habits, completions] = await Promise.all([listHabits(), completionsBetween('0000-01-01', today)]);
   const active = habits.filter((h) => h.status === 'active');
+  const current = active.filter((h) => !isPastOneTime(h, today));
+  const past = active.filter((h) => isPastOneTime(h, today));
   const discontinued = habits.filter((h) => h.status === 'discontinued');
 
   el('habits-empty').hidden = active.length > 0;
-  el('habit-list').hidden = active.length === 0;
-  el('habit-list').replaceChildren(...active.map((h) => habitRow(h, today, () => openForm('edit', h), percentText(h, completions, today))));
+  const editRow = (h) => habitRow(h, today, () => openForm('edit', h), percentText(h, completions, today));
+  el('habit-list').hidden = current.length === 0;
+  el('habit-list').replaceChildren(...current.map(editRow));
+
+  // One-time habits whose date has gone by. Still active: this only groups them.
+  el('past').hidden = past.length === 0;
+  el('past-count').textContent = past.length;
+  el('past-list').replaceChildren(...past.map(editRow));
 
   el('discontinued').hidden = discontinued.length === 0;
   el('discontinued-count').textContent = discontinued.length;
@@ -366,6 +374,10 @@ export async function initHabitsView() {
   onViewShown((view) => {
     closeAllDialogs();
     if (view === 'habits') renderList().catch((err) => console.error(err));
+  });
+  // The log sheet can be opened over this view, which changes the percentages.
+  document.addEventListener('ht-data-changed', () => {
+    if (!document.querySelector('[data-view="habits"]').hidden) renderList().catch((err) => console.error(err));
   });
 
   await renderList();

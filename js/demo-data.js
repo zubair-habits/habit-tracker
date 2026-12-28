@@ -54,7 +54,7 @@ export function buildDemoData(today, nowMs) {
     }
   }
 
-  const run = make('demo-run', 0, 'Morning run', '#0077b6', [1, 3, 5], '06:30');
+  const run = make('demo-run', 0, 'Morning run', '#e76f51', [1, 3, 5], '06:30');
   fill(run, 1, (ago) => spread(ago, 1) < 80);
   // One extra: the latest Sunday that is at least two days ago.
   let sunday = addDays(today, -2);
@@ -69,13 +69,13 @@ export function buildDemoData(today, nowMs) {
   fill(meditate, 3, (ago) => lateDays.includes(ago) || spread(ago, 3) < 95 - 1.3 * ago, lateDays);
 
   const gym = applyEdit(
-    make('demo-gym', 3, 'Gym', '#264653', [2, 4], '19:00'),
-    { name: 'Gym', colour: '#264653', repeat: true, days: [2, 4, 6], date: null, setTime: '18:00' },
+    make('demo-gym', 3, 'Gym', '#d98a00', [2, 4], '19:00'),
+    { name: 'Gym', colour: '#d98a00', repeat: true, days: [2, 4, 6], date: null, setTime: '18:00' },
     addDays(today, -28)
   );
   fill(gym, 4, (ago) => spread(ago, 4) < 75);
 
-  const guitar = make('demo-guitar', 4, 'Learn guitar', '#5390d9', [6, 7], '17:00');
+  const guitar = make('demo-guitar', 4, 'Learn guitar', '#8e4585', [6, 7], '17:00');
   fill(guitar, 5, (ago) => ago > 21 && spread(ago, 5) < 60);
   const stopped = applyDiscontinue(guitar, completions, addDays(today, -21));
 

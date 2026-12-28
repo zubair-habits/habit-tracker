@@ -8,14 +8,14 @@ import { navigate } from './views.js';
 
 const STEP_KEY = 'ht-demo-step';
 const CLOSED = 'closed';
-const LOG_DONE = 'Done. Today now shows the time you did it.';
+const LOG_DONE = 'Done. The card now shows the time you did it.';
 
 const STEPS = [
   { view: 'main', target: '#today-list', text: "These are today's habits, with the time set for each one." },
   {
     view: 'main',
-    target: '#tab-log',
-    text: 'Tap +, then Completed beside Read 20 pages. The app records the time and how early or late you were.',
+    target: null, // styles.css outlines the circle, because Today redraws its cards
+    text: 'Tap the circle on Read 20 pages. The app records the time and how early or late you were. Use + for other days.',
   },
   { view: 'habits', target: '#add-habit', text: 'Tap the + beside Habits to add one. Pick its days and set a time.' },
   { view: 'progress', target: '#progress-chart', text: 'Each ring is a day. A fuller ring means more habits done.' },
@@ -55,7 +55,7 @@ function outline(selector) {
   if (!selector) return;
   const target = document.querySelector(selector);
   target.classList.add('tour-target');
-  if (!target.closest('.tab-bar')) target.scrollIntoView({ block: 'nearest' });
+  target.scrollIntoView({ block: 'nearest' });
 }
 
 async function showLogText() {
@@ -70,6 +70,7 @@ function show(next) {
   const atEnd = step === END;
   el('tour').hidden = !open;
   document.body.classList.toggle('touring', open);
+  document.body.classList.toggle('tour-log', step === LOG_STEP);
   el('tour-count').hidden = atEnd;
   el('tour-steps').hidden = atEnd;
   el('tour-end').hidden = !atEnd;

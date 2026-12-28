@@ -43,11 +43,24 @@
   </div>
 
   <main class="app-main">
+    <!-- Shown by app.js if start-up fails, for example when the database can't open. -->
+    <div id="start-error" class="card start-error" role="alert" hidden>
+      <h1>The app couldn't start</h1>
+      <p>This has not deleted anything. Reload to try again.</p>
+      <button id="start-reload" class="primary" type="button">Reload</button>
+    </div>
+
     <section data-view="main">
       <p id="today-weekday" class="today-weekday"></p>
       <h1 id="today-date" class="view-title"></h1>
+      <p id="today-count" class="today-count" role="status" hidden></p>
+      <p id="today-error" class="day-error" role="alert" hidden></p>
       <p id="today-note" class="placeholder" hidden></p>
       <ul id="today-list" class="today-list"></ul>
+      <div id="today-extras" class="today-extras" hidden>
+        <h2 class="section-label">Also done today</h2>
+        <ul id="today-extras-list" class="today-list"></ul>
+      </div>
       <div id="welcome" class="card welcome" hidden>
         <p>New here? <a href="./?demo=1">See the demo</a></p>
         <div id="welcome-install">
@@ -69,6 +82,10 @@
       </div>
       <p id="habits-empty" class="placeholder">No habits yet. Tap + beside Habits to add one.</p>
       <ul id="habit-list" class="habit-list card" hidden></ul>
+      <details id="past" class="card" hidden>
+        <summary>Past (<span id="past-count">0</span>)</summary>
+        <ul id="past-list" class="habit-list"></ul>
+      </details>
       <details id="discontinued" class="card" hidden>
         <summary>Discontinued (<span id="discontinued-count">0</span>)</summary>
         <ul id="discontinued-list" class="habit-list"></ul>
@@ -144,7 +161,8 @@
         <div id="year-habits" class="year-habits" role="group" aria-label="Habits to include" hidden></div>
         <p id="year-message" class="card-note" role="status" hidden></p>
         <canvas id="year-preview" class="year-preview" role="img" aria-label="Preview of the yearly PDF page" hidden></canvas>
-        <div class="dialog-buttons">
+        <button id="year-make" class="primary" type="button">Make PDF</button>
+        <div id="year-save" class="dialog-buttons" hidden>
           <button id="year-share" class="primary" type="button" disabled>Share PDF</button>
           <button id="year-download" class="secondary" type="button" disabled>Download instead</button>
         </div>

@@ -1,11 +1,12 @@
-// Test cases for the Analysis figures (docs/modules/module-5.md).
+// Test cases for the streak, timing and text helpers (docs/modules/module-5.md).
 // Runs in the browser (tests/index.html) and in Node:
 //   node tests/analysis-logic.test.js
 import {
-  analysisModel, countsLine, deviationSeries, habitSummary, isScheduledCompletion, lateLine, meanAndSpread,
-  overviewBars, percentLine, RANGES, rangeStart, shortDate, streakLine, streaks, timingLine, weeklyRates,
+  countsLine, isScheduledCompletion, lateLine, meanAndSpread, percentLine, shortDate, streakLine, streaks,
+  timingLine,
 } from '../js/analysis-logic.js';
 import { buildCompletion } from '../js/calendar-logic.js';
+import { periodSummary } from '../js/progress-logic.js';
 import {
   at, COMPLETIONS, dentist, gym, HABITS, read, TODAY, walk,
 } from './analysis-fixture.js';
@@ -13,23 +14,16 @@ import {
 const LATER = '2026-12-02';
 const LAST_DAY = '2026-11-19';
 
-const summary = (habit, range = 'all', today = TODAY, comps = COMPLETIONS) => habitSummary(habit, comps, range, today);
+// Every figure from a date up to today; START is before the fixture's first day.
+const START = '2026-01-01';
+const summary = (habit, from = START, today = TODAY, comps = COMPLETIONS) => periodSummary(habit, comps, from, today, today);
 const round4 = (n) => Math.round(n * 10000) / 10000;
 const pick = (obj, keys) => Object.fromEntries(keys.map((k) => [k, obj[k]]));
 
 const withGymToday = [...COMPLETIONS, buildCompletion(gym, TODAY, at(2026, 11, 20, 7, 0))];
 const row = (habitId, date) => COMPLETIONS.find((c) => c.habitId === habitId && c.date === date);
-const model = () => analysisModel(HABITS, COMPLETIONS, 'all', TODAY);
 
 const cases = [
-  // Ranges
-  ['RANGES keys in order', () => RANGES.map((r) => r.key), ['last30', 'month', 'all']],
-  ['RANGES labels', () => RANGES.map((r) => r.label), ['Last 30 days', 'This month', 'All time']],
-  ['rangeStart last30', () => rangeStart('last30', '2026-11-20'), '2026-10-22'],
-  ['rangeStart month', () => rangeStart('month', '2026-11-20'), '2026-11-01'],
-  ['rangeStart all', () => rangeStart('all', '2026-11-20'), null],
-  ['rangeStart last30 across a year end', () => rangeStart('last30', '2027-01-10'), '2026-12-12'],
-
   // The fixture is what the spec describes
   ['Fixture: Gym 11-10 is stored as extra', () => row('gym-id', '2026-11-10').extra, true],
   ['Fixture: Walk 11-16 is stored as not extra', () => row('walk-id', '2026-11-16').extra, false],
@@ -52,7 +46,6 @@ const cases = [
 
   // Summaries, All time
   ['Gym: lastDay', () => summary(gym).lastDay, LAST_DAY],
-  ['Gym: from is null for All time', () => summary(gym).from, null],
   ['Gym: habitId', () => summary(gym).habitId, 'gym-id'],
   ['Gym: x, y, percent, missed', () => pick(summary(gym), ['x', 'y', 'percent', 'missed']), { x: 7, y: 9, percent: 78, missed: 2 }],
   ['Gym: onTime, late, extra', () => pick(summary(gym), ['onTime', 'late', 'extra']), { onTime: 6, late: 1, extra: 1 }],
@@ -60,7 +53,7 @@ const cases = [
   ['Gym: timing spread', () => round4(summary(gym).timing.spread), 13.2288],
   ['Gym: lateTiming', () => pick(summary(gym).lateTiming, ['n', 'mean']), { n: 1, mean: 1500 }],
   ['Gym: streaks', () => pick(summary(gym), ['currentStreak', 'bestStreak']), { currentStreak: 2, bestStreak: 3 }],
-  ['Gym completed today: figures', () => pick(summary(gym, 'all', TODAY, withGymToday), ['lastDay', 'x', 'y', 'percent', 'onTime', 'currentStreak', 'bestStreak']),
+  ['Gym completed today: figures', () => pick(summary(gym, START, TODAY, withGymToday), ['lastDay', 'x', 'y', 'percent', 'onTime', 'currentStreak', 'bestStreak']),
     { lastDay: TODAY, x: 8, y: 10, percent: 80, onTime: 7, currentStreak: 3, bestStreak: 3 }],
 
   ['Read: x, y, percent, missed', () => pick(summary(read), ['x', 'y', 'percent', 'missed']), { x: 3, y: 6, percent: 50, missed: 3 }],
@@ -75,39 +68,14 @@ const cases = [
   ['Walk: x, y, percent, missed', () => pick(summary(walk), ['x', 'y', 'percent', 'missed']), { x: 0, y: 14, percent: 0, missed: 14 }],
   ['Walk: the 11-16 row counts as an extra', () => summary(walk).extra, 1],
   ['Walk: no timing', () => summary(walk).timing.n, 0],
-  ['An extra dated today is counted', () => summary(walk, 'all', '2026-11-16').extra, 1],
+  ['An extra dated today is counted', () => summary(walk, START, '2026-11-16').extra, 1],
 
   // Ranges on a later day, Gym, no new completions
-  ['This month on 12-02: x, y, percent', () => pick(summary(gym, 'month', LATER), ['x', 'y', 'percent']), { x: 0, y: 1, percent: 0 }],
-  ['This month on 12-02: best streak stays 3', () => summary(gym, 'month', LATER).bestStreak, 3],
-  ['Last 30 days on 12-02: x, y, percent, onTime', () => pick(summary(gym, 'last30', LATER), ['x', 'y', 'percent', 'onTime']), { x: 6, y: 13, percent: 46, onTime: 5 }],
-  ['Last 30 days on 12-02: timing mean', () => summary(gym, 'last30', LATER).timing.mean, 12],
-  ['Last 30 days on 12-02: from', () => summary(gym, 'last30', LATER).from, '2026-11-03'],
-  ['All time on 12-02: x, y, percent', () => pick(summary(gym, 'all', LATER), ['x', 'y', 'percent']), { x: 7, y: 14, percent: 50 }],
-
-  // Weekly and series
-  ['weeklyRates Gym', () => weeklyRates(gym, COMPLETIONS, null, LAST_DAY), [
-    { weekStart: '2026-11-02', label: '2 Nov', x: 3, y: 3, percent: 100 },
-    { weekStart: '2026-11-09', label: '9 Nov', x: 2, y: 4, percent: 50 },
-    { weekStart: '2026-11-16', label: '16 Nov', x: 2, y: 2, percent: 100 },
-  ]],
-  ['weeklyRates: a range starting mid-week counts only from there', () => weeklyRates(gym, COMPLETIONS, '2026-11-05', LAST_DAY)[0],
-    { weekStart: '2026-11-02', label: '2 Nov', x: 1, y: 1, percent: 100 }],
-  ['weeklyRates: a week with no scheduled days is a gap', () => weeklyRates(dentist, COMPLETIONS, null, LAST_DAY).map((w) => w.percent), [null, null, null]],
-  ['weeklyRates: nothing before the first active day', () => weeklyRates(gym, COMPLETIONS, null, '2026-11-01'), []],
-  ['deviationSeries Gym: dates', () => deviationSeries(gym, COMPLETIONS, null, LAST_DAY).map((d) => d.date),
-    ['2026-11-02', '2026-11-04', '2026-11-06', '2026-11-10', '2026-11-11', '2026-11-18']],
-  ['deviationSeries Gym: minutes', () => deviationSeries(gym, COMPLETIONS, null, LAST_DAY).map((d) => d.min), [0, 15, -10, 30, 5, 20]],
-  ['deviationSeries Gym: labels', () => deviationSeries(gym, COMPLETIONS, null, LAST_DAY)[0].label, '2 Nov'],
-  ['deviationSeries follows the range', () => deviationSeries(gym, COMPLETIONS, '2026-11-11', LAST_DAY).map((d) => d.min), [5, 20]],
-
-  // Model
-  ['analysisModel: active order', () => model().active.map((e) => e.habit.name), ['Gym', 'Dentist', 'Walk']],
-  ['analysisModel: discontinued', () => model().discontinued.map((e) => e.habit.name), ['Read']],
-  ['overviewBars: only active habits with a scheduled day', () => overviewBars(model()), [
-    { name: 'Gym', colour: '#e5484d', percent: 78 },
-    { name: 'Walk', colour: '#8e4ec6', percent: 0 },
-  ]],
+  ['This month on 12-02: x, y, percent', () => pick(summary(gym, '2026-12-01', LATER), ['x', 'y', 'percent']), { x: 0, y: 1, percent: 0 }],
+  ['This month on 12-02: best streak stays 3', () => summary(gym, '2026-12-01', LATER).bestStreak, 3],
+  ['Last 30 days on 12-02: x, y, percent, onTime', () => pick(summary(gym, '2026-11-03', LATER), ['x', 'y', 'percent', 'onTime']), { x: 6, y: 13, percent: 46, onTime: 5 }],
+  ['Last 30 days on 12-02: timing mean', () => summary(gym, '2026-11-03', LATER).timing.mean, 12],
+  ['All time on 12-02: x, y, percent', () => pick(summary(gym, START, LATER), ['x', 'y', 'percent']), { x: 7, y: 14, percent: 50 }],
 
   // Text
   ['percentLine Gym', () => percentLine(summary(gym)), '7 of 9 scheduled days'],
@@ -129,12 +97,9 @@ const cases = [
   // Inputs
   ['The inputs are unchanged after every call', () => {
     const before = JSON.stringify([HABITS, COMPLETIONS]);
-    analysisModel(HABITS, COMPLETIONS, 'all', TODAY);
-    analysisModel(HABITS, COMPLETIONS, 'last30', TODAY);
     for (const habit of HABITS) {
       streaks(habit, COMPLETIONS, LAST_DAY);
-      weeklyRates(habit, COMPLETIONS, null, LAST_DAY);
-      deviationSeries(habit, COMPLETIONS, null, LAST_DAY);
+      summary(habit);
     }
     return JSON.stringify([HABITS, COMPLETIONS]) === before;
   }, true],

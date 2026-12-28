@@ -6,7 +6,7 @@ Written from the plan the owner approved on 2026-12-28.
 
 People who are new to the app can open one link, see it filled with example habits, be shown round in five steps, and then either start their own empty copy or give feedback through a Google Form. The real app and its data are not affected.
 
-Version: **0.10.0** (0.8.1 and 0.9.0 are left for the app review of the same date). No database version change (schema stays 2).
+Version: **0.10.0**, built on the app review changes (0.9.0). No database version change (schema stays 2).
 
 ## Decisions
 
@@ -42,12 +42,12 @@ Built from today's date by `buildDemoData(today, nowMs)` in `js/demo-data.js`, a
 | Step | Tab | Text |
 |---|---|---|
 | 1 | Today | These are today's habits, with the time set for each one. |
-| 2 | Today | Tap +, then Completed beside Read 20 pages. The app records the time and how early or late you were. |
+| 2 | Today | Tap the circle on Read 20 pages. The app records the time and how early or late you were. Use + for other days. |
 | 3 | Habits | Tap the + beside Habits to add one. Pick its days and set a time. |
 | 4 | Progress | Each ring is a day. A fuller ring means more habits done. |
 | 5 | Settings | Your habits stay on this device. In the real app, this is where you back them up. |
 
-- Step 2 changes to "Done. Today now shows the time you did it." once Read 20 pages is completed. Next works without it.
+- Step 2 changes to "Done. The card now shows the time you did it." once Read 20 pages is completed. Next works without it.
 - After step 5: "Want to keep using it? Your own copy starts empty." with **Start my own**, **Give feedback** and **Keep exploring**.
 - The step is remembered for the browser tab only (`sessionStorage`), so a reload does not start the walkthrough again.
 - **Start my own** opens `./`, the real app.
@@ -68,5 +68,5 @@ A card on Today, shown only when the database holds no habits at all, active or 
 ## 5. Checks
 
 1. Tests: every existing test, and the demo data tests: every weekday and several times of day, nothing in the future, rows accepted by the backup checks, Read 20 pages undone today, one extra, late entries, the changed schedule, the discontinued habit, and the refusal to touch any database but the demo's.
-2. Browser at 360 px, light and dark: real habits unchanged after the demo is opened, used, rebuilt and opened offline; the update from 0.8.0; the whole walkthrough; Backup and Restore off; both links; the card on an empty real app and its absence once there is a habit; no horizontal scroll or console errors.
+2. Browser at 360 px, light and dark: real habits unchanged after the demo is opened, used, rebuilt and opened offline; the update from 0.9.0; the whole walkthrough; Backup and Restore off; both links; the card on an empty real app and its absence once there is a habit; no horizontal scroll or console errors.
 3. Phone, by the owner after a backup and the merge: the update banner, About counts unchanged, the demo link, then About counts again. After that, one Android friend and one iPhone friend try the demo link before it is shared widely.

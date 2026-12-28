@@ -63,6 +63,8 @@ async function registerServiceWorker() {
   });
 }
 
+document.getElementById('start-reload').addEventListener('click', () => location.reload());
+
 registerServiceWorker().catch((err) => console.error('Service worker registration failed:', err));
 
 initViews();
@@ -87,4 +89,5 @@ try {
   });
 } catch (err) {
   console.error('The app failed to start:', err);
+  document.getElementById('start-error').hidden = false;
 }
