@@ -255,12 +255,17 @@ export function initProgressView() {
   el('progress-sheet-close').addEventListener('click', () => el('progress-sheet').close());
 
   // Opening Progress from the tab bar starts again on the current month.
-  onViewShown((view) => {
+  const show = (view) => {
     if (view !== 'progress') return;
     state.kind = 'month';
     state.offset = 0;
     redraw();
-  });
+  };
+  onViewShown(show);
+
+  // The app may have opened directly at #progress, before this listener existed.
+  if (!document.querySelector('[data-view="progress"]').hidden) show('progress');
+
   document.addEventListener('ht-data-changed', () => {
     if (!el('progress-content').closest('[data-view]').hidden) redraw();
   });

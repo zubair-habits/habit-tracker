@@ -1,7 +1,7 @@
 // Test cases for the Yearly PDF logic (docs/modules/module-6.md).
 // Runs in the browser (tests/index.html) and in Node:
 //   node tests/year-logic.test.js
-import { habitSummary } from '../js/analysis-logic.js';
+import { periodSummary } from '../js/progress-logic.js';
 import {
   dayMark, habitsForYear, headingText, MAX_HABITS, monthLabels, pageLayout, pageModel, pdfFileName,
   yearFigures, yearOptions, yearWeeks,
@@ -56,7 +56,7 @@ const cases = [
   ['Figures Dentist', () => figures(dentist), { x: 0, y: 0, percent: null }],
   ['Figures Walk', () => figures(walk), { x: 0, y: 14, percent: 0 }],
   ['Gym matches Analysis All time', () => {
-    const { x, y, percent } = habitSummary(gym, COMPLETIONS, 'all', TODAY);
+    const { x, y, percent } = periodSummary(gym, COMPLETIONS, '2026-01-01', TODAY, TODAY);
     return { x, y, percent };
   }, { x: 7, y: 9, percent: 78 }],
 

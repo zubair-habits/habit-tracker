@@ -1,0 +1,32 @@
+# Runs the tests on every pull request and every push to main. Installs nothing.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        zone: [Asia/Kolkata, UTC, America/New_York]
+    env:
+      TZ: ${{ matrix.zone }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run every test file
+        run: |
+          failed=0
+          for file in tests/*.test.js; do
+            echo "== $file"
+            node "$file" || failed=1
+          done
+          exit $failed
+      - name: Check the offline file list
+        run: node tests/check-app-files.mjs
